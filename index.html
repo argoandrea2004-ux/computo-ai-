@@ -1,0 +1,3011 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ComputoMetrico AI — Profili Locali & Wizard (Studio Tecnico Moderno)</title>
+  <meta name="description" content="Applicazione locale per l'estrazione, revisione e riconciliazione di computi metrici estimativi con esportazione PDF in stile Studio Tecnico Moderno." />
+  <meta property="og:title" content="ComputoMetrico AI — Profili Locali & Wizard (Studio Tecnico Moderno)" />
+  <meta property="og:description" content="Applicazione locale per l'estrazione, revisione e riconciliazione di computi metrici estimativi con esportazione PDF in stile Studio Tecnico Moderno." />
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --card: #ffffff;
+      --ink: #111827;
+      --muted: #6b7280;
+      --line: #e5e7eb;
+      --accent: #0f2c59;
+      --accent-2: #eab308;
+      --warn-bg: #fef3c7;
+      --warn-ink: #92400e;
+      --ok-bg: #dcfce7;
+      --ok-ink: #166534;
+      --err-bg: #fee2e2;
+      --err-ink: #991b1b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      overflow-x: hidden;
+    }
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--line);
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand { font-weight: 700; font-size: 18px; }
+    .pill {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: #dbeafe;
+      color: #0f2c59;
+    }
+    .user-chip {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #fef9c3;
+      color: #0f2c59;
+      border: 1px solid #eab308;
+      cursor: pointer;
+    }
+    .user-chip:hover { background: #fef08a; }
+    .container {
+      width: 100%;
+      max-width: 1280px;
+      margin: 18px auto;
+      padding: 0 16px 44px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .stack { display: grid; gap: 12px; }
+
+    .preset-save-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .preset-save-row input[type="text"] {
+      flex: 1 1 240px;
+      max-width: 380px;
+    }
+    .profile-list { display: grid; gap: 8px; }
+    .profile-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 12px;
+      background: #f8fafc;
+    }
+    .profile-info { min-width: 0; }
+    .profile-name { font-weight: 700; font-size: 14px; color: var(--accent); }
+    .profile-email { font-size: 12px; color: var(--muted); word-break: break-word; }
+    .profile-actions { display: flex; gap: 6px; flex-shrink: 0; }
+
+    /* Frame / Modale Impostazioni */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.52);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 680px;
+      max-height: 90vh;
+      overflow: auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-top: 6px solid var(--accent-2);
+      border-radius: 14px;
+      padding: 22px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .modal-head h3 { margin: 0; font-size: 17px; color: var(--accent); }
+
+    .stepper { display: flex; gap: 8px; flex-wrap: wrap; width: 100%; }
+    .step-btn {
+      background: var(--card);
+      border: 1px solid var(--line);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .step-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fef08a;
+    }
+    .step-screen { display: none; width: 100%; }
+    .step-screen.active { display: block; }
+
+    .welcome {
+      width: 100%;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-left: 5px solid var(--accent-2);
+      border-radius: 12px;
+      padding: 16px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .welcome-copy { flex: 1 1 320px; min-width: 0; }
+    .welcome h2 { margin: 0 0 4px; font-size: 16px; line-height: 1.25; }
+    .welcome p { margin: 0; color: var(--muted); font-size: 13.5px; line-height: 1.4; }
+    .welcome-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    button {
+      border: 0;
+      border-radius: 8px;
+      padding: 10px 15px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-secondary { background: #e5e7eb; color: var(--ink); }
+    .btn-ok { background: #15803d; color: #fff; }
+    .btn-warn { background: #b45309; color: #fff; }
+    .btn-sm { padding: 7px 10px; font-size: 12px; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .step-footer {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    @media (max-width: 900px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+    .card {
+      width: 100%;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 18px;
+    }
+    .card h3 { margin: 0 0 12px; font-size: 16px; }
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .section-head h3 { margin: 0; }
+    .divider { border-top: 1px solid var(--line); margin: 18px 0; }
+    .upload-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+    @media (max-width: 640px) {
+      header { padding: 12px 14px; }
+      .container { margin: 12px auto; padding: 0 12px 36px; gap: 12px; }
+      .card { padding: 14px; }
+      .welcome { padding: 13px 14px; }
+      .welcome-actions { width: 100%; }
+      .welcome-actions .btn-primary { flex: 1 1 auto; }
+      .upload-row { grid-template-columns: 1fr; }
+      .profile-item { flex-direction: column; align-items: flex-start; }
+      .profile-actions { width: 100%; justify-content: flex-end; }
+      .stepper { gap: 6px; }
+      .step-btn { padding: 6px 10px; font-size: 11.5px; }
+    }
+    .drop {
+      border: 1.5px dashed #cbd5e1;
+      border-radius: 10px;
+      padding: 12px;
+      background: #fafafa;
+      font-size: 13px;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .drop.drag-over {
+      border-color: var(--accent);
+      background: #eff6ff;
+    }
+    .drop label { display: block; font-weight: 600; margin-bottom: 6px; }
+    .file-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .file-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 11.5px;
+      max-width: 100%;
+    }
+    .file-chip span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 220px;
+    }
+    .file-chip button {
+      padding: 1px 6px;
+      font-size: 12px;
+      line-height: 1.2;
+      background: #f1f5f9;
+      color: var(--ink);
+      border-radius: 5px;
+    }
+    .file-chip button:hover { background: var(--err-bg); color: var(--err-ink); }
+    .preview-box {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      min-height: 240px;
+      background: #f9fafb;
+      padding: 10px;
+      overflow: auto;
+    }
+    .preview-box iframe, .preview-box img {
+      width: 100%;
+      max-height: 380px;
+      border: 0;
+      border-radius: 6px;
+      display: block;
+      margin-bottom: 10px;
+    }
+    .thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; }
+    .thumbs img { width: 100%; height: 110px; object-fit: cover; margin: 0; border: 1px solid var(--line); }
+
+    .split-view {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+    .split-view.active {
+      grid-template-columns: minmax(320px, 40%) minmax(0, 1fr);
+    }
+    .split-side {
+      position: sticky;
+      top: 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #f8fafc;
+      padding: 10px;
+      max-height: 78vh;
+      overflow: auto;
+    }
+    .split-side iframe {
+      width: 100%;
+      height: 52vh;
+      min-height: 320px;
+      border: 0;
+      border-radius: 6px;
+      margin-bottom: 8px;
+      display: block;
+    }
+    .split-side .thumbs {
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    }
+    .split-side .thumbs img {
+      height: auto;
+      max-height: 280px;
+      object-fit: contain;
+      background: #fff;
+    }
+    @media (max-width: 1024px) {
+      .split-view.active { grid-template-columns: 1fr; }
+      .split-side { position: static; max-height: 460px; }
+    }
+
+    .ai-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; align-items: center; }
+    input[type="password"], input[type="text"], input[type="email"], input[type="date"] {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 13px;
+      font-family: inherit;
+      background: #fff;
+    }
+    .field label { display: block; font-size: 12px; font-weight: 600; color: #334155; margin-bottom: 4px; }
+
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 820px; }
+    th, td { border-bottom: 1px solid var(--line); padding: 8px 6px; text-align: left; vertical-align: top; }
+    th { background: #f8fafc; color: #334155; font-size: 12px; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    input.num-edit, select {
+      min-width: 92px;
+      width: 100%;
+      max-width: 136px;
+      padding: 5px 7px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 12px;
+      background: #fff;
+      font-variant-numeric: tabular-nums;
+    }
+    input.num-edit { text-align: right; }
+    input[type="number"]::-webkit-outer-spin-button,
+    input[type="number"]::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] { -moz-appearance: textfield; }
+
+    .desc-edit {
+      width: 100%;
+      min-width: 260px;
+      min-height: 58px;
+      padding: 6px 8px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 12.5px;
+      line-height: 1.35;
+      background: #fff;
+      resize: vertical;
+    }
+    .desc-edit:focus, input.num-edit:focus, select:focus {
+      outline: 2px solid rgba(15, 44, 89, 0.22);
+      border-color: var(--accent);
+    }
+    .low-conf { background: var(--warn-bg); }
+    .badge-warn {
+      display: inline-block;
+      background: var(--warn-bg);
+      color: var(--warn-ink);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px;
+      margin-top: 4px;
+    }
+    .raw-note { font-size: 11px; color: #475569; margin-top: 4px; }
+    .recon {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 12px;
+      padding: 14px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: #f8fafc;
+    }
+    .status-ok { background: var(--ok-bg); color: var(--ok-ink); padding: 5px 10px; border-radius: 999px; font-weight: 700; font-size: 12px; }
+    .status-ko { background: var(--warn-bg); color: var(--warn-ink); padding: 5px 10px; border-radius: 999px; font-weight: 700; font-size: 12px; }
+    .status-err { background: var(--err-bg); color: var(--err-ink); padding: 5px 10px; border-radius: 999px; font-weight: 700; font-size: 12px; }
+    .status-info { background: #dbeafe; color: #0f2c59; padding: 5px 10px; border-radius: 999px; font-weight: 700; font-size: 12px; }
+    .riporto-row { background: #f1f5f9; font-weight: 600; }
+    .muted { color: var(--muted); font-size: 12px; }
+    .log { margin-top: 8px; font-size: 12px; color: #334155; white-space: pre-wrap; max-height: 150px; overflow: auto; }
+    .audit-list { margin: 8px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; font-size: 12px; }
+    .audit-item { padding: 8px 10px; border-radius: 8px; background: #f8fafc; border: 1px solid var(--line); }
+    .gate-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      margin-bottom: 12px;
+    }
+    .page-head-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      margin: 0 0 8px;
+    }
+    .page-head-row h4 { margin: 0; color: var(--accent); }
+    .code-edit {
+      width: 78px !important;
+      padding: 5px 6px !important;
+      font-size: 12px !important;
+      font-weight: 600;
+    }
+    .um-edit {
+      width: 64px !important;
+      padding: 4px 6px !important;
+      font-size: 11.5px !important;
+      margin-top: 4px;
+    }
+    .row-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      justify-content: flex-end;
+      min-width: 110px;
+    }
+    .btn-xs {
+      padding: 4px 7px;
+      font-size: 11.5px;
+      border-radius: 6px;
+      background: #e5e7eb;
+      color: var(--ink);
+    }
+    .btn-xs:hover { background: #cbd5e1; }
+    .btn-xs.danger:hover { background: var(--err-bg); color: var(--err-ink); }
+    .btn-xs.ok { background: var(--ok-bg); color: var(--ok-ink); }
+    .geom-row td { background: #f8fafc; padding: 10px; }
+    .geom-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: flex-end;
+    }
+    .geom-grid .field { width: 100px; }
+    .geom-grid .field label { font-size: 11px; }
+    .geom-grid input { padding: 5px 7px; font-size: 12px; }
+
+    .unmatched-panel {
+      margin-bottom: 12px;
+      border: 1px solid #f59e0b;
+      border-left: 5px solid #d97706;
+      border-radius: 10px;
+      padding: 12px 14px;
+      background: #fffbeb;
+    }
+    .unmatched-head {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .unmatched-head strong { color: #92400e; font-size: 13.5px; }
+    .unmatched-head .muted { color: #78350f; }
+    .unmatched-list { display: grid; gap: 8px; }
+    .unmatched-item {
+      background: #fff;
+      border: 1px solid #fcd34d;
+      border-radius: 8px;
+      padding: 10px;
+      display: grid;
+      gap: 8px;
+    }
+    .unmatched-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      font-size: 12.5px;
+    }
+    .unmatched-code {
+      font-weight: 700;
+      font-size: 11.5px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #f59e0b;
+    }
+    .unmatched-raw {
+      color: var(--ink);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      background: #f8fafc;
+      padding: 2px 6px;
+      border-radius: 5px;
+      border: 1px solid #e2e8f0;
+    }
+    .unmatched-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .unmatched-controls select,
+    .unmatched-controls input[type="text"] {
+      padding: 6px 8px;
+      font-size: 12px;
+      width: auto;
+      max-width: none;
+    }
+    .unmatched-controls .unm-target {
+      flex: 1 1 260px;
+      min-width: 200px;
+    }
+    .unmatched-controls .unm-val {
+      width: 100px;
+      text-align: right;
+    }
+    .unmatched-msg { font-size: 12px; min-height: 16px; }
+
+    .qe-box {
+      margin-top: 14px;
+      border: 1px solid var(--line);
+      border-top: 4px solid var(--accent-2);
+      border-radius: 10px;
+      padding: 14px;
+      background: #f8fafc;
+    }
+    .qe-box h4 { margin: 0 0 10px; font-size: 14px; color: var(--accent); }
+    .qe-inputs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 640px) { .qe-inputs { grid-template-columns: 1fr; } }
+    .qe-summary { display: grid; gap: 6px; font-size: 13px; }
+    .qe-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 4px 0;
+      border-bottom: 1px dashed #e2e8f0;
+      font-variant-numeric: tabular-nums;
+    }
+    .qe-line.total {
+      border-bottom: 0;
+      margin-top: 4px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      font-size: 14.5px;
+    }
+    .qe-line.total strong:last-child { color: #fef08a; }
+    .logo-preview-wrap {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+    .logo-thumb {
+      max-height: 52px;
+      max-width: 180px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #fff;
+      padding: 4px;
+      object-fit: contain;
+    }
+    .modal-card-wide { max-width: 760px; }
+    .draft-pill {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ok-ink);
+      background: var(--ok-bg);
+      padding: 4px 9px;
+      border-radius: 999px;
+    }
+    .toggle-row {
+      display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600;
+      color: #334155; margin-bottom: 10px; cursor: pointer;
+    }
+
+    /* --- TEMPLATE PDF UFFICIALE (STUDIO TECNICO MODERNO · GIALLO & BLU) --- */
+    .print-sheet { display: none; }
+    @page { size: A4 portrait; margin: 14mm 12mm 16mm 12mm; }
+    @media print {
+      body { background: #fff; color: #0f172a; }
+      header, main.container, #accountModal { display: none !important; }
+      .print-sheet {
+        display: block !important;
+        --pdf-blue: #0f2c59;
+        --pdf-blue-soft: #eff6ff;
+        --pdf-yellow: #facc15;
+        --pdf-yellow-soft: #fef9c3;
+        font-family: "Helvetica Neue", Arial, sans-serif;
+        font-size: 9.8pt;
+        line-height: 1.35;
+      }
+      .cover {
+        page-break-after: always;
+        border: 2px solid var(--pdf-blue);
+        border-left: 10px solid var(--pdf-yellow);
+        padding: 26px 24px;
+        min-height: 245mm;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+      .cover-kicker {
+        display: inline-block;
+        background: var(--pdf-yellow);
+        color: var(--pdf-blue);
+        font-weight: 800;
+        font-size: 8.5pt;
+        letter-spacing: 0.9px;
+        text-transform: uppercase;
+        padding: 4px 10px;
+        border-radius: 3px;
+      }
+      .cover h1 { color: var(--pdf-blue); font-size: 23pt; margin: 14px 0 6px; letter-spacing: 0.3px; }
+      .cover-oggetto { background: var(--pdf-blue-soft); border-left: 4px solid var(--pdf-blue); padding: 12px 14px; margin: 12px 0 18px; color: var(--pdf-blue); }
+      .cover-meta { width: 100%; border-collapse: collapse; margin-top: 8px; }
+      .cover-meta td { border: 1px solid #cbd5e1; padding: 9px 11px; }
+      .cover-meta td:first-child { width: 32%; background: var(--pdf-blue-soft); color: var(--pdf-blue); font-weight: 700; }
+      .cover-total { margin-top: 18px; background: var(--pdf-blue); color: #fff; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 4px solid var(--pdf-yellow); }
+      .cover-total strong { color: var(--pdf-yellow); font-size: 14pt; }
+      .page-section { page-break-after: always; }
+      .page-section:last-child { page-break-after: auto; }
+      .page-head { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2.5px solid var(--pdf-blue); padding-bottom: 6px; margin-bottom: 10px; }
+      .page-head h3 { margin: 0; color: var(--pdf-blue); font-size: 12pt; }
+      .page-head span { font-size: 8.5pt; color: #475569; }
+      .print-table { width: 100%; border-collapse: collapse; font-size: inherit; }
+      .print-table thead { display: table-header-group; }
+      .print-table tr { break-inside: avoid; page-break-inside: avoid; }
+      .print-table th { background: var(--pdf-blue); color: #fff; border: 1px solid var(--pdf-blue); padding: 6px 6px; text-align: left; font-size: 8.2pt; }
+      .print-table td { border: 1px solid #cbd5e1; padding: 5.5px 6px; vertical-align: top; }
+      .tipo-tag { display: inline-block; background: var(--pdf-yellow-soft); color: var(--pdf-blue); border: 1px solid var(--pdf-yellow); font-size: 7.2pt; font-weight: 700; padding: 1px 5px; border-radius: 3px; margin-left: 5px; }
+      .riporto-print td { background: var(--pdf-blue-soft); color: var(--pdf-blue); font-weight: 700; border-top: 1.5px solid var(--pdf-blue); border-bottom: 1.5px solid var(--pdf-blue); }
+      .geom-sub { font-size: 7.8pt; color: #475569; margin-top: 2px; }
+      .cartiglio { margin-top: 16px; border: 1.5px solid var(--pdf-blue); border-top: 5px solid var(--pdf-yellow); background: var(--pdf-blue-soft); padding: 12px 14px; break-inside: avoid; }
+      .cartiglio-tot { color: var(--pdf-blue); font-size: 11.5pt; }
+      .cover-logo { max-height: 58px; max-width: 220px; object-fit: contain; display: block; margin-bottom: 14px; }
+      .cover-total-sub { font-size: 9pt; color: #dbeafe; margin-top: 4px; }
+      .cartiglio-qe { margin: 8px 0; border-collapse: collapse; width: 100%; font-size: 9pt; }
+      .cartiglio-qe td { padding: 3px 6px; border-bottom: 1px solid #cbd5e1; }
+      .cartiglio-qe td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+      .firma-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 26px; }
+      .firma-box { border-top: 1px solid var(--pdf-blue); padding-top: 6px; font-size: 8.5pt; text-align: center; color: var(--pdf-blue); }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">ComputoMetrico AI <span class="muted">· PDF Giallo & Blu</span></div>
+    <div id="headerControls" style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+      <span id="draftBadge" class="draft-pill" style="display:none;">Bozza salvata</span>
+      <button id="btnArchive" class="btn-secondary" type="button">Archivio</button>
+      <button id="btnSettings" class="user-chip" type="button" title="Apri impostazioni predefinite">Impostazioni</button>
+      <span id="statoBadge" class="pill">STATO: DRAFT</span>
+      <button id="btnReset" class="btn-secondary">Reset</button>
+    </div>
+  </header>
+
+  <!-- FRAME / MODALE IMPOSTAZIONI PREDEFINITE -->
+  <div id="accountModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h3 id="modalTitle">Impostazioni & Cartiglio Predefinito</h3>
+          <div class="muted">Modello e dati predefiniti vengono salvati su questo browser senza doverli reinserire.</div>
+        </div>
+        <button id="btnCloseModal" class="btn-secondary btn-sm" type="button">Chiudi</button>
+      </div>
+
+      <form id="accountModalForm" class="stack">
+        <div class="field">
+          <label for="mModel">Modello Gemini</label>
+          <input id="mModel" type="text" placeholder="gemini-3.5-flash-lite" />
+        </div>
+
+        <label class="toggle-row" style="margin:2px 0 0;">
+          <input id="mShowWelcome" type="checkbox" checked />
+          Mostra messaggio di benvenuto nel Workspace
+        </label>
+
+        <div class="divider" style="margin:6px 0;"></div>
+        <div class="muted" style="font-weight:700; color:var(--accent);">Logo dello studio per la copertina PDF</div>
+        <div class="field">
+          <label for="mLogoInput">Carica logo (PNG / JPG / WebP, max 1 MB)</label>
+          <input id="mLogoInput" type="file" accept="image/png,image/jpeg,image/webp" />
+          <div id="mLogoPreviewWrap" class="logo-preview-wrap" style="display:none;">
+            <img id="mLogoPreview" class="logo-thumb" alt="Anteprima logo studio" />
+            <button id="btnRemoveLogo" class="btn-secondary btn-sm" type="button">Rimuovi logo</button>
+          </div>
+          <div id="mLogoMsg" class="muted" style="margin-top:4px;"></div>
+        </div>
+
+        <div class="divider" style="margin:6px 0;"></div>
+        <div class="muted" style="font-weight:700; color:var(--accent);">Dati predefiniti studio / cantiere / cartiglio</div>
+
+        <div class="grid-3">
+          <div class="field"><label for="mComune">Comune</label><input id="mComune" type="text" /></div>
+          <div class="field"><label for="mIndirizzo">Indirizzo cantiere</label><input id="mIndirizzo" type="text" /></div>
+          <div class="field"><label for="mCodicePratica">CUP / CIG / Pratica</label><input id="mCodicePratica" type="text" /></div>
+          <div class="field"><label for="mCommittente">Committente</label><input id="mCommittente" type="text" /></div>
+          <div class="field"><label for="mImpresa">Impresa esecutrice</label><input id="mImpresa" type="text" /></div>
+          <div class="field"><label for="mPartitaIva">P.IVA / C.F. Impresa</label><input id="mPartitaIva" type="text" /></div>
+          <div class="field"><label for="mProgettista">Progettista / D.L.</label><input id="mProgettista" type="text" /></div>
+          <div class="field"><label for="mContattoStudio">Telefono / Email Studio</label><input id="mContattoStudio" type="text" /></div>
+          <div class="field"><label for="mOggetto">Oggetto lavori predefinito</label><input id="mOggetto" type="text" /></div>
+        </div>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end; align-items:center; margin-top:6px;">
+          <span id="modalMsg" class="muted"></span>
+          <button class="btn-primary" type="submit">Salva impostazioni</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODALE ARCHIVIO COMPUTI & IMPORT JSON -->
+  <div id="archiveModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="archiveModalTitle">
+    <div class="modal-card modal-card-wide">
+      <div class="modal-head">
+        <div>
+          <h3 id="archiveModalTitle">Archivio Computi & Importazione</h3>
+          <div class="muted">Salva snapshot dei tuoi computi nel browser oppure importa un file Audit JSON esportato in precedenza.</div>
+        </div>
+        <button id="btnCloseArchive" class="btn-secondary btn-sm" type="button">Chiudi</button>
+      </div>
+
+      <div class="stack">
+        <div class="preset-save-row" style="margin-bottom:0;">
+          <input id="archiveNameInput" type="text" placeholder="Titolo archivio (es. Villa Rossi – Rev. 2)" />
+          <button id="btnSaveArchive" class="btn-primary btn-sm" type="button">Salva computo corrente</button>
+          <button id="btnImportJsonModal" class="btn-secondary btn-sm" type="button">Importa JSON</button>
+          <span id="archiveMsg" class="muted"></span>
+        </div>
+        <div id="archiveList" class="profile-list"></div>
+      </div>
+    </div>
+  </div>
+  <input id="importJsonInput" type="file" accept="application/json,.json" style="display:none;" />
+
+  <!-- WORKSPACE PRINCIPALE -->
+  <main id="workspaceMain" class="container" style="display:flex;">
+    <section id="welcomeBanner" class="welcome">
+      <div class="welcome-copy">
+        <h2>Benvenuto nel Workspace</h2>
+        <p>I dati del cantiere e del cartiglio vengono ricordati automaticamente. Clicca su <strong>Impostazioni</strong> in alto per modello e valori predefiniti. PDF in stile <strong>Studio Tecnico Moderno</strong>.</p>
+      </div>
+      <div class="welcome-actions">
+        <button id="btnHideWelcome" class="btn-secondary" type="button">Nascondi</button>
+      </div>
+    </section>
+
+    <nav class="stepper" aria-label="Schermate">
+      <button class="step-btn active" data-step="0">1. Dati cantiere</button>
+      <button class="step-btn" data-step="1">2. Fonti originali</button>
+      <button class="step-btn" data-step="2">3. Pipeline & Tabelle</button>
+      <button class="step-btn" data-step="3">4. Conferma & Export</button>
+    </nav>
+
+    <!-- SCHERMATA 0: DATI CANTIERE -->
+    <section class="card step-screen active" data-step="0">
+      <div class="section-head">
+        <h3>Dati Cantiere & Cartiglio</h3>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <button id="btnSaveDefaults" class="btn-secondary" type="button">Salva come predefiniti</button>
+          <span id="defaultsMsg" class="muted"></span>
+        </div>
+      </div>
+
+      <label class="toggle-row">
+        <input id="toggleAutoSaveCantiere" type="checkbox" checked />
+        Salva automaticamente le modifiche come predefiniti per i prossimi computi
+      </label>
+
+      <div class="grid-3">
+        <div class="field"><label for="cComune">Comune</label><input id="cComune" type="text" placeholder="Es. Brescia" /></div>
+        <div class="field"><label for="cIndirizzo">Indirizzo cantiere</label><input id="cIndirizzo" type="text" placeholder="Es. Via Roma 12" /></div>
+        <div class="field"><label for="cCodicePratica">CUP / CIG / Pratica</label><input id="cCodicePratica" type="text" placeholder="Opzionale" /></div>
+        <div class="field"><label for="cCommittente">Committente</label><input id="cCommittente" type="text" placeholder="Nome o ente" /></div>
+        <div class="field"><label for="cImpresa">Impresa esecutrice</label><input id="cImpresa" type="text" placeholder="Ragione sociale" /></div>
+        <div class="field"><label for="cPartitaIva">P.IVA / C.F. Impresa</label><input id="cPartitaIva" type="text" placeholder="Opzionale" /></div>
+        <div class="field"><label for="cProgettista">Progettista / Direttore Lavori</label><input id="cProgettista" type="text" placeholder="Ing. / Arch. / Geom." /></div>
+        <div class="field"><label for="cContattoStudio">Telefono / Email Studio</label><input id="cContattoStudio" type="text" placeholder="Es. 030 123456 · studio@esempio.it" /></div>
+        <div class="field"><label for="cData">Data documento</label><input id="cData" type="date" /></div>
+        <div class="field" style="grid-column: 1 / -1;"><label for="cOggetto">Oggetto dei lavori</label><input id="cOggetto" type="text" placeholder="Descrizione sintetica dell'intervento" /></div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="section-head" style="margin-bottom:8px;">
+        <h3>Rubrica Cantieri Salvati</h3>
+        <span class="muted">Salva combinazioni ricorrenti di dati cantiere/cliente per riutilizzarle con un clic.</span>
+      </div>
+      <div class="preset-save-row">
+        <input id="presetNameInput" type="text" placeholder="Nome da ricordare (es. Comune di Brescia – Scuola)" />
+        <button id="btnSavePreset" class="btn-secondary" type="button">Salva in rubrica</button>
+        <span id="presetMsg" class="muted"></span>
+      </div>
+      <div id="presetsList" class="profile-list"></div>
+
+      <div class="step-footer">
+        <span class="muted">Schermata 1 di 4</span>
+        <button class="btn-primary" data-next="1">Prosegui</button>
+      </div>
+    </section>
+
+    <!-- SCHERMATA 1: FONTI ORIGINALI -->
+    <section class="card step-screen" data-step="1">
+      <h3>Fonti originali (PDF + Foto/Scansioni)</h3>
+      <div class="muted" style="margin-bottom:10px;">Puoi trascinare i file direttamente nei riquadri oppure selezionarli dal computer e rimuoverli singolarmente.</div>
+      <div class="upload-row">
+        <div id="pdfDrop" class="drop">
+          <label for="pdfInput">Preventivo originale (PDF, max 15 MB)</label>
+          <input id="pdfInput" type="file" accept="application/pdf" />
+          <div id="pdfMeta" class="muted" style="margin-top:6px;">Nessun PDF caricato</div>
+          <div id="pdfFileList" class="file-list"></div>
+        </div>
+        <div id="imgDrop" class="drop">
+          <label for="imgInput">Scansioni / Foto (max 8 MB/file)</label>
+          <input id="imgInput" type="file" accept="image/png,image/jpeg,application/pdf" multiple />
+          <div id="imgMeta" class="muted" style="margin-top:6px;">Nessuna scansione caricata</div>
+          <div id="imgFileList" class="file-list"></div>
+        </div>
+      </div>
+      <div id="previewBox" class="preview-box">
+        <div class="muted">L'anteprima del PDF e delle scansioni apparirà qui.</div>
+      </div>
+      <div class="step-footer">
+        <button class="btn-secondary" data-next="0">Indietro</button>
+        <button class="btn-primary" data-next="2">Prosegui</button>
+      </div>
+    </section>
+
+    <!-- SCHERMATA 2: PIPELINE AI VISION + TABELLE PER PAGINA -->
+    <section class="card step-screen" data-step="2">
+      <h3>Pipeline AI Vision a 2 Passaggi</h3>
+      <div class="muted" style="margin-bottom:10px;">
+        Modello attivo: <strong id="activeModelLabel">gemini-3.5-flash-lite</strong> · Clicca su <strong>Impostazioni</strong> in alto per modificare modello o dati predefiniti.
+      </div>
+      <div class="ai-actions">
+        <button id="btnExtractBoth" class="btn-primary">Estrai 2 Passaggi (PDF + Foto)</button>
+        <button id="btnExtractPdf" class="btn-secondary">Passaggio 1: Leggi PDF</button>
+        <button id="btnExtractImgs" class="btn-secondary">Passaggio 2: Allinea Foto</button>
+        <span id="aiStatus" class="muted"></span>
+      </div>
+      <div id="logBox" class="log"></div>
+
+      <div class="divider"></div>
+
+      <h3>Tabelle per pagina (Revisione umana — Fase 1)</h3>
+      <div class="muted" style="margin-bottom:8px;">Modifica codici, descrizioni, dimensioni geometriche, quantità e prezzi, oppure aggiungi, sposta ed elimina righe e pagine.</div>
+      <label class="toggle-row">
+        <input id="toggleDichiarato" type="checkbox" checked />
+        Confronta con totale dichiarato manoscritto (opzionale, non bloccante)
+      </label>
+      <div id="dichiaratoWrap" style="display:flex; gap:12px; flex-wrap:wrap; align-items:center; margin-bottom:12px;">
+        <label class="muted">
+          Totale dichiarato manoscritto (€):
+          <input id="dichiaratoInput" class="num-edit" type="text" inputmode="decimal" style="width:140px; margin-left:6px;" />
+        </label>
+      </div>
+
+      <div class="filter-bar">
+        <label class="toggle-row" style="margin:0;">
+          <input id="filterLowConf" type="checkbox" />
+          <span id="filterLowConfLabel">Solo voci da verificare (0)</span>
+        </label>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button id="btnToggleSplit" class="btn-secondary btn-sm" type="button">Affianca fonti originali</button>
+          <button id="btnAddPage" class="btn-secondary btn-sm" type="button">+ Aggiungi pagina</button>
+          <button id="btnSaveArchiveQuick" class="btn-secondary btn-sm" type="button">Salva in archivio</button>
+        </div>
+      </div>
+
+      <div id="unmatchedPanel" class="unmatched-panel" style="display:none;"></div>
+
+      <div id="pipelineSplit" class="split-view">
+        <aside id="inlinePreviewPanel" class="split-side" style="display:none;">
+          <div class="section-head" style="margin-bottom:8px;">
+            <strong style="font-size:12.5px; color:var(--accent);">Fonti originali</strong>
+            <button id="btnCloseSplit" class="btn-xs" type="button">Nascondi</button>
+          </div>
+          <div id="inlinePreviewBox" class="muted">Nessun file caricato.</div>
+        </aside>
+        <div id="pagesContainer"></div>
+      </div>
+
+      <div class="step-footer">
+        <button class="btn-secondary" data-next="1">Indietro</button>
+        <button class="btn-primary" data-next="3">Prosegui</button>
+      </div>
+    </section>
+
+    <!-- SCHERMATA 3: CONFERMA & EXPORT -->
+    <section class="card step-screen" data-step="3">
+      <h3>Riepilogo, Conferma "OK" & Esportazione (Fase 2)</h3>
+      <div style="display:flex; gap:12px; flex-wrap:wrap; align-items:center; margin-bottom:10px;">
+        <span class="status-info">Stile PDF: Studio Tecnico Moderno</span>
+        <span id="confirmMeta" class="muted"></span>
+      </div>
+      <div id="reconBox" class="recon"></div>
+
+      <div class="qe-box">
+        <h4>Quadro Economico (Sconto, Oneri sicurezza e IVA)</h4>
+        <div class="qe-inputs">
+          <div class="field">
+            <label for="qeScontoInput">Ribasso / Sconto (%)</label>
+            <input id="qeScontoInput" type="text" inputmode="decimal" placeholder="0,00" />
+          </div>
+          <div class="field">
+            <label for="qeOneriInput">Oneri sicurezza non sogg. a ribasso (€)</label>
+            <input id="qeOneriInput" type="text" inputmode="decimal" placeholder="0,00" />
+          </div>
+          <div class="field">
+            <label for="qeIvaSelect">Aliquota IVA (%)</label>
+            <select id="qeIvaSelect" style="max-width:none; padding:8px 10px; font-size:13px;">
+              <option value="0">0% (Esente / Non applicata)</option>
+              <option value="4">4% (Agevolata prima casa)</option>
+              <option value="10">10% (Manutenzione / Ristrutturazione)</option>
+              <option value="22">22% (Ordinaria)</option>
+            </select>
+          </div>
+        </div>
+        <div id="qeSummary" class="qe-summary"></div>
+      </div>
+
+      <div class="gate-actions">
+        <button id="btnConfirmOk" class="btn-ok">Conferma "OK" (Sblocca Fase 2)</button>
+        <button id="btnReopenGate" class="btn-warn" disabled>Riapri verifica</button>
+        <button id="btnPrintPdf" class="btn-primary" disabled>Esporta PDF (Fase 2)</button>
+        <button id="btnExportXlsx" class="btn-primary" type="button">Esporta Excel (.xlsx)</button>
+        <button id="btnAuditJson" class="btn-secondary">Audit JSON</button>
+        <button id="btnAuditCsv" class="btn-secondary">Audit CSV</button>
+        <button id="btnImportJson" class="btn-secondary" type="button">Importa JSON</button>
+      </div>
+      <div id="exportStatus" class="muted" style="margin-top:8px;"></div>
+
+      <h4 style="margin:18px 0 6px; font-size:13px;">Registro transizioni (Audit Log)</h4>
+      <ul id="auditList" class="audit-list"></ul>
+
+      <div class="step-footer">
+        <button class="btn-secondary" data-next="2">Indietro</button>
+        <span class="muted">Schermata 4 di 4</span>
+      </div>
+    </section>
+  </main>
+
+  <section id="printSheet" class="print-sheet" aria-hidden="true"></section>
+
+  <script>
+    const SETTINGS_KEY = "computometrico_settings_v1";
+    const PRESETS_KEY = "computometrico_cantieri_v1";
+    const DRAFT_KEY = "computometrico_draft_v1";
+    const ARCHIVE_KEY = "computometrico_archive_v1";
+    const LEGACY_ACCOUNTS_KEY = "computometrico_accounts_v1";
+    const LEGACY_SESSION_KEY = "computometrico_session_v1";
+    const DEFAULT_MODEL = "gemini-3.5-flash-lite";
+    const MAX_PDF_BYTES = 15 * 1024 * 1024;
+    const MAX_IMG_BYTES = 8 * 1024 * 1024;
+    const MAX_LOGO_BYTES = 1 * 1024 * 1024;
+    const SAFE_LOGO_RE = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/;
+
+    const CANTIERE_FIELDS = [
+      ["cComune", "comune"],
+      ["cIndirizzo", "indirizzo"],
+      ["cCodicePratica", "codicePratica"],
+      ["cCommittente", "committente"],
+      ["cImpresa", "impresa"],
+      ["cPartitaIva", "partitaIvaImpresa"],
+      ["cProgettista", "progettista"],
+      ["cContattoStudio", "contattoStudio"],
+      ["cData", "dataDocumento"],
+      ["cOggetto", "oggettoLavori"],
+    ];
+
+    function emptyDefaults() {
+      return {
+        comune: "",
+        indirizzo: "",
+        codicePratica: "",
+        committente: "",
+        impresa: "",
+        partitaIvaImpresa: "",
+        progettista: "",
+        contattoStudio: "",
+        oggettoLavori: "",
+      };
+    }
+
+    function normalizeDefaults(src = {}) {
+      return {
+        comune: String(src.comune || ""),
+        indirizzo: String(src.indirizzo || ""),
+        codicePratica: String(src.codicePratica || ""),
+        committente: String(src.committente || ""),
+        impresa: String(src.impresa || ""),
+        partitaIvaImpresa: String(src.partitaIvaImpresa || ""),
+        progettista: String(src.progettista || ""),
+        contattoStudio: String(src.contattoStudio || ""),
+        oggettoLavori: String(src.oggettoLavori || ""),
+      };
+    }
+
+    function isValidLogoDataUrl(val) {
+      return typeof val === "string" && val.length <= MAX_LOGO_BYTES * 2 && SAFE_LOGO_RE.test(val);
+    }
+
+    function loadSettings() {
+      try {
+        const stored = localStorage.getItem(SETTINGS_KEY);
+        if (stored) {
+          const parsed = JSON.parse(stored);
+          return {
+            model: (parsed.model || DEFAULT_MODEL).trim() || DEFAULT_MODEL,
+            hideWelcome: Boolean(parsed.hideWelcome),
+            autoSaveCantiere: parsed.autoSaveCantiere !== false,
+            studioLogo: isValidLogoDataUrl(parsed.studioLogo) ? parsed.studioLogo : "",
+            defaults: normalizeDefaults(parsed.defaults || {}),
+          };
+        }
+        // Migra eventuali impostazioni salvate nella vecchia versione con profili
+        const legacyAccounts = JSON.parse(localStorage.getItem(LEGACY_ACCOUNTS_KEY) || "{}");
+        const legacyEmail = localStorage.getItem(LEGACY_SESSION_KEY) || "";
+        const legacyAcc = legacyAccounts[legacyEmail] || Object.values(legacyAccounts)[0] || null;
+        const migrated = {
+          model: (legacyAcc?.model || DEFAULT_MODEL).trim() || DEFAULT_MODEL,
+          hideWelcome: Boolean(legacyAcc?.hideWelcome),
+          autoSaveCantiere: true,
+          studioLogo: "",
+          defaults: normalizeDefaults(legacyAcc?.defaults || {}),
+        };
+        if (legacyAcc) {
+          saveSettings(migrated);
+          localStorage.removeItem(LEGACY_ACCOUNTS_KEY);
+          localStorage.removeItem(LEGACY_SESSION_KEY);
+        }
+        return migrated;
+      } catch (_) {
+        return {
+          model: DEFAULT_MODEL,
+          hideWelcome: false,
+          autoSaveCantiere: true,
+          studioLogo: "",
+          defaults: emptyDefaults(),
+        };
+      }
+    }
+
+    function saveSettings(settings) {
+      try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (_) {}
+    }
+
+    function updateSettings(mutator) {
+      const settings = loadSettings();
+      mutator(settings);
+      saveSettings(settings);
+      return settings;
+    }
+
+    function loadPresets() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(PRESETS_KEY) || "[]");
+        return Array.isArray(raw) ? raw : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function savePresets(list) {
+      try { localStorage.setItem(PRESETS_KEY, JSON.stringify(list)); } catch (_) {}
+    }
+
+    function loadArchive() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(ARCHIVE_KEY) || "[]");
+        return Array.isArray(raw) ? raw : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveArchive(list) {
+      try { localStorage.setItem(ARCHIVE_KEY, JSON.stringify(list)); } catch (_) {}
+    }
+
+    let draftTimer = null;
+    function showDraftBadge(text = "Bozza salvata") {
+      const el = document.getElementById("draftBadge");
+      if (!el) return;
+      el.textContent = text;
+      el.style.display = "inline-block";
+    }
+
+    function persistDraft(immediate = false) {
+      const doSave = () => {
+        try {
+          const payload = {
+            savedAt: new Date().toISOString(),
+            progetto: {
+              ...progetto,
+              pagine: progetto.pagine.map(p => ({
+                numero: p.numero,
+                voci: p.voci.map(({ _importo, ...r }) => r),
+              })),
+            },
+            auditLog,
+          };
+          localStorage.setItem(DRAFT_KEY, JSON.stringify(payload));
+          showDraftBadge(`Bozza salvata ${new Date().toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" })}`);
+        } catch (_) {}
+      };
+      if (draftTimer) clearTimeout(draftTimer);
+      if (immediate) doSave();
+      else draftTimer = setTimeout(doSave, 350);
+    }
+
+    function loadDraft() {
+      try {
+        const raw = localStorage.getItem(DRAFT_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !parsed.progetto || !Array.isArray(parsed.progetto.pagine)) return null;
+        return parsed;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function syncWelcomeVisibility() {
+      const settings = loadSettings();
+      const banner = document.getElementById("welcomeBanner");
+      if (banner) banner.style.display = settings.hideWelcome ? "none" : "flex";
+    }
+
+    function syncModelLabel() {
+      const settings = loadSettings();
+      const model = (settings.model || DEFAULT_MODEL).trim() || DEFAULT_MODEL;
+      const el = document.getElementById("activeModelLabel");
+      if (el) el.textContent = model;
+    }
+
+    function syncLogoPreview(logoUrl) {
+      const wrap = document.getElementById("mLogoPreviewWrap");
+      const img = document.getElementById("mLogoPreview");
+      if (isValidLogoDataUrl(logoUrl)) {
+        img.src = logoUrl;
+        wrap.style.display = "flex";
+      } else {
+        img.removeAttribute("src");
+        wrap.style.display = "none";
+      }
+    }
+
+    function openSettingsModal() {
+      const settings = loadSettings();
+      const defs = settings.defaults || {};
+      document.getElementById("mModel").value = (settings.model || DEFAULT_MODEL).trim() || DEFAULT_MODEL;
+      document.getElementById("mShowWelcome").checked = !Boolean(settings.hideWelcome);
+      syncLogoPreview(settings.studioLogo || "");
+      document.getElementById("mLogoInput").value = "";
+      document.getElementById("mLogoMsg").textContent = "";
+      document.getElementById("mComune").value = defs.comune || "";
+      document.getElementById("mIndirizzo").value = defs.indirizzo || "";
+      document.getElementById("mCodicePratica").value = defs.codicePratica || "";
+      document.getElementById("mCommittente").value = defs.committente || "";
+      document.getElementById("mImpresa").value = defs.impresa || "";
+      document.getElementById("mPartitaIva").value = defs.partitaIvaImpresa || "";
+      document.getElementById("mProgettista").value = defs.progettista || "";
+      document.getElementById("mContattoStudio").value = defs.contattoStudio || "";
+      document.getElementById("mOggetto").value = defs.oggettoLavori || "";
+      document.getElementById("modalMsg").textContent = "";
+      document.getElementById("accountModal").classList.add("open");
+    }
+
+    function closeSettingsModal() {
+      document.getElementById("accountModal").classList.remove("open");
+    }
+
+    function openArchiveModal() {
+      document.getElementById("archiveMsg").textContent = "";
+      renderArchiveList();
+      document.getElementById("archiveModal").classList.add("open");
+    }
+
+    function closeArchiveModal() {
+      document.getElementById("archiveModal").classList.remove("open");
+    }
+
+    function renderArchiveList() {
+      const listEl = document.getElementById("archiveList");
+      const items = loadArchive();
+      if (!items.length) {
+        listEl.innerHTML = `<div class="muted">Nessun computo archiviato. Dai un titolo e clicca "Salva computo corrente" per conservarlo qui.</div>`;
+        return;
+      }
+      listEl.innerHTML = items.map((item, idx) => {
+        const dt = item.savedAt ? new Date(item.savedAt).toLocaleString("it-IT") : "";
+        const tot = item.progetto?.economico?.totaleLordo ?? item.progetto?.totaleGenerale ?? 0;
+        const nVoci = (item.progetto?.pagine || []).reduce((acc, p) => acc + ((p.voci || []).length), 0);
+        return `
+          <div class="profile-item">
+            <div class="profile-info">
+              <div class="profile-name">${escapeHtml(item.name || "Computo senza nome")}</div>
+              <div class="profile-email">${escapeHtml(dt)} · ${nVoci} voci · Totale: ${formatValutaIT(tot)}</div>
+            </div>
+            <div class="profile-actions">
+              <button type="button" class="btn-primary btn-sm" data-open-arch="${idx}">Apri</button>
+              <button type="button" class="btn-secondary btn-sm" data-dup-arch="${idx}">Duplica</button>
+              <button type="button" class="btn-secondary btn-sm" data-del-arch="${idx}">Elimina</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      listEl.querySelectorAll("[data-open-arch]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const item = loadArchive()[Number(btn.dataset.openArch)];
+          if (!item || !item.progetto) return;
+          applyImportedProject(item.progetto, item.auditLog || [], `Aperto da archivio: ${item.name}`);
+          closeArchiveModal();
+        });
+      });
+
+      listEl.querySelectorAll("[data-dup-arch]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const list = loadArchive();
+          const item = list[Number(btn.dataset.dupArch)];
+          if (!item) return;
+          list.unshift({
+            ...JSON.parse(JSON.stringify(item)),
+            id: `arch-${Date.now()}`,
+            name: `${item.name} (copia)`,
+            savedAt: new Date().toISOString(),
+          });
+          saveArchive(list);
+          renderArchiveList();
+        });
+      });
+
+      listEl.querySelectorAll("[data-del-arch]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const list = loadArchive();
+          list.splice(Number(btn.dataset.delArch), 1);
+          saveArchive(list);
+          renderArchiveList();
+        });
+      });
+    }
+
+    function renderPresets() {
+      const listEl = document.getElementById("presetsList");
+      const presets = loadPresets();
+      if (!presets.length) {
+        listEl.innerHTML = `<div class="muted">Nessun cantiere salvato in rubrica. Compila i campi sopra, dai un nome e clicca "Salva in rubrica".</div>`;
+        return;
+      }
+      listEl.innerHTML = presets.map((p, idx) => {
+        const d = p.data || {};
+        const summary = [d.comune, d.committente, d.impresa, d.codicePratica].filter(Boolean).join(" · ") || "Dati cantiere salvati";
+        return `
+          <div class="profile-item">
+            <div class="profile-info">
+              <div class="profile-name">${escapeHtml(p.name)}</div>
+              <div class="profile-email">${escapeHtml(summary)}</div>
+            </div>
+            <div class="profile-actions">
+              <button type="button" class="btn-primary btn-sm" data-apply-preset="${idx}">Applica</button>
+              <button type="button" class="btn-secondary btn-sm" data-delete-preset="${idx}">Elimina</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      listEl.querySelectorAll("[data-apply-preset]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.dataset.applyPreset);
+          const preset = loadPresets()[idx];
+          if (!preset) return;
+          const d = normalizeDefaults(preset.data || {});
+          progetto.cantiere = {
+            ...progetto.cantiere,
+            ...d,
+          };
+          syncCantiereInputs();
+          if (document.getElementById("toggleAutoSaveCantiere").checked) {
+            updateSettings((s) => { s.defaults = d; });
+          }
+          buildPrintSheet();
+          document.getElementById("presetMsg").innerHTML = `<span class="status-ok">Applicato</span>`;
+        });
+      });
+
+      listEl.querySelectorAll("[data-delete-preset]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.dataset.deletePreset);
+          const list = loadPresets();
+          list.splice(idx, 1);
+          savePresets(list);
+          renderPresets();
+          document.getElementById("presetMsg").textContent = "";
+        });
+      });
+    }
+
+    function parseDecimalIT(val) {
+      const normalized = String(val ?? "").trim().replace(/\s+/g, "").replace(",", ".");
+      const num = Number(normalized);
+      return Number.isFinite(num) ? num : 0;
+    }
+
+    function validaFileUpload(file, isPdf) {
+      const limit = isPdf ? MAX_PDF_BYTES : MAX_IMG_BYTES;
+      if (file.size > limit) {
+        const mb = (file.size / (1024 * 1024)).toFixed(1);
+        const maxMb = (limit / (1024 * 1024)).toFixed(0);
+        throw new Error(`File "${file.name}" troppo grande (${mb} MB). Limite: ${maxMb} MB.`);
+      }
+      return true;
+    }
+
+    function roundHalfUp2(val) {
+      if (!Number.isFinite(val)) return 0;
+      const sign = val < 0 ? -1 : 1;
+      const cents = Math.floor(Math.abs(val) * 100 + 0.5 + 1e-9);
+      return (sign * cents) / 100;
+    }
+
+    function formatValutaIT(importo) {
+      const n = roundHalfUp2(importo);
+      const s = new Intl.NumberFormat("it-IT", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
+      return `${s} \u20AC`;
+    }
+
+    function formatPrezzoUnitario(voce) {
+      if (voce.tipo === "CORPO") return "A.C.";
+      if (voce.tipo === "COMPRESO") return "COMPRESO";
+      if (voce.tipo === "IMPREVISTI") return `${voce.percentualeImprevisti ?? 0}%`;
+      return voce.prezzoUnitario !== undefined ? formatValutaIT(voce.prezzoUnitario) : "A.C.";
+    }
+
+    function calcolaImportoVoce(voce, baseImprevisti) {
+      switch (voce.tipo) {
+        case "COMPRESO": return 0;
+        case "CORPO": return roundHalfUp2(voce.importoForfettario ?? 0);
+        case "MISURA": return roundHalfUp2((voce.quantita ?? 0) * (voce.prezzoUnitario ?? 0));
+        case "DETRAZIONE": {
+          const hasForfait = Number(voce.importoForfettario) !== 0;
+          const raw = hasForfait ? voce.importoForfettario : (voce.quantita ?? 0) * (voce.prezzoUnitario ?? 0);
+          return -Math.abs(roundHalfUp2(raw));
+        }
+        case "IMPREVISTI": return roundHalfUp2((baseImprevisti * (voce.percentualeImprevisti ?? 0)) / 100);
+        default: return 0;
+      }
+    }
+
+    function calcolaQuantitaDaGeometria(geom) {
+      if (!geom || typeof geom !== "object") return null;
+      const keys = ["partiUguali", "lunghezza", "larghezza", "altezza", "peso"];
+      const vals = keys.map(k => geom[k]).filter(v => v !== undefined && v !== null && String(v).trim() !== "");
+      if (!vals.length) return null;
+      let product = 1;
+      for (const v of vals) {
+        const num = typeof v === "number" ? v : parseDecimalIT(v);
+        if (!Number.isFinite(num)) return null;
+        product *= num;
+      }
+      return Math.round(product * 10000) / 10000;
+    }
+
+    function ricalcolaProgetto(progetto, soglia = 0.85) {
+      let riporto = 0;
+      const vociBassaConfidenza = [];
+      const pagineInput = Array.isArray(progetto.pagine) && progetto.pagine.length ? progetto.pagine : [{ numero: 1, voci: [] }];
+      const pagine = pagineInput.map((p, idx) => {
+        const riportoIniziale = idx === 0 ? 0 : roundHalfUp2(riporto);
+        let subCents = 0;
+        const vociCalcolate = (p.voci || []).map((v, vIdx) => {
+          const voceNorm = {
+            id: v.id || `p${idx + 1}-v${vIdx + 1}-${Math.random().toString(36).slice(2, 6)}`,
+            codice: String(v.codice ?? `V.${vIdx + 1}`).trim(),
+            descrizione: String(v.descrizione ?? ""),
+            tipo: ["MISURA", "CORPO", "COMPRESO", "IMPREVISTI", "DETRAZIONE"].includes(v.tipo) ? v.tipo : "MISURA",
+            unitaMisura: String(v.unitaMisura ?? "cad"),
+            quantita: Number.isFinite(Number(v.quantita)) ? Number(v.quantita) : 0,
+            prezzoUnitario: v.prezzoUnitario !== undefined && Number.isFinite(Number(v.prezzoUnitario)) ? Number(v.prezzoUnitario) : 0,
+            importoForfettario: v.importoForfettario !== undefined && Number.isFinite(Number(v.importoForfettario)) ? Number(v.importoForfettario) : 0,
+            percentualeImprevisti: v.percentualeImprevisti !== undefined && Number.isFinite(Number(v.percentualeImprevisti)) ? Number(v.percentualeImprevisti) : 0,
+            confidenzaOCR: typeof v.confidenzaOCR === "number" ? v.confidenzaOCR : 1,
+            geometria: v.geometria && typeof v.geometria === "object" ? { ...v.geometria } : null,
+            notaManoscritto: String(v.notaManoscritto ?? ""),
+          };
+          if (voceNorm.confidenzaOCR < soglia) vociBassaConfidenza.push(voceNorm.id);
+          const baseCorr = roundHalfUp2(riportoIniziale + subCents / 100);
+          const importo = calcolaImportoVoce(voceNorm, baseCorr);
+          subCents += Math.round(importo * 100);
+          return { ...voceNorm, _importo: importo };
+        });
+        const subtotaleVoci = roundHalfUp2(subCents / 100);
+        const aRiportare = roundHalfUp2(riportoIniziale + subtotaleVoci);
+        riporto = aRiportare;
+        return { numero: idx + 1, riportoIniziale, voci: vociCalcolate, subtotaleVoci, aRiportare };
+      });
+
+      const usaConfronto = progetto.usaConfrontoDichiarato !== false;
+      const totaleGenerale = roundHalfUp2(riporto);
+      const dichiarato = roundHalfUp2(Number(progetto.totaleDichiaratoManoscritto) || 0);
+      const saldoDifferenziale = usaConfronto ? roundHalfUp2(totaleGenerale - dichiarato) : 0;
+      const quadrato = !usaConfronto || Math.abs(saldoDifferenziale) < 0.005;
+
+      const ecoIn = progetto.economico || {};
+      const scontoPct = Math.max(0, Math.min(100, Number(ecoIn.scontoPct) || 0));
+      const oneriSicurezza = Math.max(0, roundHalfUp2(Number(ecoIn.oneriSicurezza) || 0));
+      const ivaPct = Math.max(0, Math.min(100, Number(ecoIn.ivaPct) || 0));
+      const importoSconto = roundHalfUp2((totaleGenerale * scontoPct) / 100);
+      const lavoriNetti = roundHalfUp2(totaleGenerale - importoSconto);
+      const imponibile = roundHalfUp2(lavoriNetti + oneriSicurezza);
+      const importoIva = roundHalfUp2((imponibile * ivaPct) / 100);
+      const totaleLordo = roundHalfUp2(imponibile + importoIva);
+
+      return {
+        ...progetto,
+        stilePdf: "studio",
+        usaConfrontoDichiarato: usaConfronto,
+        pagine,
+        totaleGenerale,
+        totaleDichiaratoManoscritto: dichiarato,
+        economico: {
+          scontoPct,
+          oneriSicurezza,
+          ivaPct,
+          totaleLavori: totaleGenerale,
+          importoSconto,
+          lavoriNetti,
+          imponibile,
+          importoIva,
+          totaleLordo,
+        },
+        riconciliazione: { totaleRicalcolato: totaleGenerale, totaleDichiaratoManoscritto: dichiarato, saldoDifferenziale, quadrato, usaConfronto, vociBassaConfidenza },
+      };
+    }
+
+    function createSampleProject(defaults = {}) {
+      const d = normalizeDefaults(defaults);
+      return {
+        id: "demo-1",
+        stato: "DRAFT",
+        stilePdf: "studio",
+        usaConfrontoDichiarato: true,
+        confermatoDaUtenteAt: null,
+        cantiere: {
+          comune: d.comune,
+          indirizzo: d.indirizzo,
+          codicePratica: d.codicePratica,
+          committente: d.committente,
+          impresa: d.impresa,
+          partitaIvaImpresa: d.partitaIvaImpresa,
+          progettista: d.progettista,
+          contattoStudio: d.contattoStudio,
+          dataDocumento: new Date().toISOString().slice(0, 10),
+          oggettoLavori: d.oggettoLavori,
+        },
+        economico: {
+          scontoPct: 0,
+          oneriSicurezza: 0,
+          ivaPct: 0,
+        },
+        totaleDichiaratoManoscritto: 1080.0,
+        annotazioniNonAbbinate: [],
+        pagine: [
+          {
+            numero: 1,
+            voci: [
+              { id: "v1", codice: "A.01", descrizione: "Scavo a sezione obbligata (testo integrale)", tipo: "MISURA", unitaMisura: "mc", quantita: 10, prezzoUnitario: 100, importoForfettario: 0, percentualeImprevisti: 0, confidenzaOCR: 0.98, geometria: { partiUguali: 1, lunghezza: 10, larghezza: 1, altezza: 1 } },
+              { id: "v2", codice: "A.02", descrizione: "Ponteggio metallico per facciata", tipo: "COMPRESO", unitaMisura: "a corpo", quantita: 1, prezzoUnitario: 0, importoForfettario: 0, percentualeImprevisti: 0, confidenzaOCR: 0.95 },
+              { id: "v3", codice: "A.03", descrizione: "Imprevisti 8% sul progressivo di pagina", tipo: "IMPREVISTI", unitaMisura: "%", quantita: 1, prezzoUnitario: 0, importoForfettario: 0, percentualeImprevisti: 8, confidenzaOCR: 0.72, notaManoscritto: "8% da verificare" },
+            ],
+          },
+        ],
+      };
+    }
+
+    const TIPI_VOCE_VALIDI = ["MISURA", "CORPO", "COMPRESO", "IMPREVISTI", "DETRAZIONE"];
+    function normalizeAnnotazione(a, idx = 0) {
+      const obj = a && typeof a === "object" ? a : {};
+      const tipo = TIPI_VOCE_VALIDI.includes(obj.tipoStimato) ? obj.tipoStimato : "MISURA";
+      const val = Number(obj.valoreNumerico);
+      const conf = Number(obj.confidenza);
+      return {
+        id: String(obj.id || `ann-${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 6)}`),
+        codiceRilevato: String(obj.codiceRilevato ?? obj.codice ?? "").trim(),
+        testoGrezzo: String(obj.testoGrezzo ?? "").trim(),
+        tipoStimato: tipo,
+        valoreNumerico: Number.isFinite(val) ? val : 0,
+        certo: obj.certo !== false,
+        confidenza: Number.isFinite(conf) ? Math.max(0, Math.min(1, conf)) : 0,
+      };
+    }
+
+    let progetto = ricalcolaProgetto(createSampleProject());
+    let pdfFile = null;
+    let imgFiles = [];
+    let auditLog = [];
+    let currentStep = 0;
+    let openGeomRows = new Set();
+    let splitViewOpen = false;
+    let filterOnlyLowConf = false;
+    let previewObjectUrls = [];
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    function readCantiereFromInputs() {
+      const c = { ...progetto.cantiere };
+      for (const [id, key] of CANTIERE_FIELDS) {
+        c[key] = document.getElementById(id).value;
+      }
+      return c;
+    }
+
+    function getCurrentCantiereDefaults() {
+      return normalizeDefaults(progetto.cantiere);
+    }
+
+    function invalidateGateAndRecalc(auditAction, dettaglio = "") {
+      const prev = progetto.stato;
+      progetto.stato = "DRAFT";
+      progetto.confermatoDaUtenteAt = null;
+      progetto = ricalcolaProgetto(progetto);
+      if (auditAction && prev !== "DRAFT") {
+        registraAudit(auditAction, prev, "DRAFT", dettaglio);
+      }
+      persistDraft(true);
+      render();
+    }
+
+    function applyImportedProject(rawProj, rawAudit = [], auditNote = "IMPORT_JSON") {
+      const settings = loadSettings();
+      const defs = settings.defaults || {};
+      const cIn = rawProj.cantiere && typeof rawProj.cantiere === "object" ? rawProj.cantiere : {};
+      const normalized = {
+        id: rawProj.id || `imp-${Date.now()}`,
+        stato: ["DRAFT", "VERIFIED_PHASE_1", "COMPLETED"].includes(rawProj.stato) ? rawProj.stato : "DRAFT",
+        stilePdf: "studio",
+        usaConfrontoDichiarato: rawProj.usaConfrontoDichiarato !== false,
+        confermatoDaUtenteAt: rawProj.confermatoDaUtenteAt || null,
+        cantiere: {
+          ...normalizeDefaults({ ...defs, ...cIn }),
+          dataDocumento: String(cIn.dataDocumento || new Date().toISOString().slice(0, 10)),
+        },
+        economico: {
+          scontoPct: Number(rawProj.economico?.scontoPct) || 0,
+          oneriSicurezza: Number(rawProj.economico?.oneriSicurezza) || 0,
+          ivaPct: Number(rawProj.economico?.ivaPct) || 0,
+        },
+        totaleDichiaratoManoscritto: Number(rawProj.totaleDichiaratoManoscritto ?? rawProj.riconciliazione?.totaleDichiaratoManoscritto) || 0,
+        annotazioniNonAbbinate: Array.isArray(rawProj.annotazioniNonAbbinate)
+          ? rawProj.annotazioniNonAbbinate.map((a, idx) => normalizeAnnotazione(a, idx))
+          : [],
+        pagine: Array.isArray(rawProj.pagine) && rawProj.pagine.length
+          ? rawProj.pagine.map((p, idx) => ({
+              numero: Number(p.numero) || idx + 1,
+              voci: Array.isArray(p.voci) ? p.voci : [],
+            }))
+          : [{ numero: 1, voci: [] }],
+      };
+      if (rawProj.riconciliazione && typeof rawProj.riconciliazione.usaConfronto === "boolean") {
+        normalized.usaConfrontoDichiarato = rawProj.riconciliazione.usaConfronto;
+      }
+      progetto = ricalcolaProgetto(normalized);
+      auditLog = Array.isArray(rawAudit) ? rawAudit.slice(0, 20) : [];
+      openGeomRows.clear();
+      registraAudit(auditNote, "NONE", progetto.stato);
+      syncCantiereInputs();
+      persistDraft(true);
+      goToStep(2);
+      render();
+    }
+
+    function initializeApp() {
+      closeSettingsModal();
+      closeArchiveModal();
+      const settings = loadSettings();
+      document.getElementById("toggleAutoSaveCantiere").checked = settings.autoSaveCantiere !== false;
+      syncModelLabel();
+      syncWelcomeVisibility();
+      const draft = loadDraft();
+      if (draft && draft.progetto) {
+        applyDraftSilent(draft);
+        showDraftBadge(`Bozza ripristinata`);
+      } else {
+        progetto = ricalcolaProgetto(createSampleProject(settings.defaults || {}));
+        auditLog = [];
+      }
+      syncCantiereInputs();
+      renderPresets();
+      renderFileLists();
+      renderPreviews();
+      goToStep(0);
+      render();
+    }
+
+    function applyDraftSilent(draft) {
+      const p = draft.progetto;
+      const settings = loadSettings();
+      const cIn = p.cantiere || {};
+      progetto = ricalcolaProgetto({
+        ...createSampleProject(settings.defaults || {}),
+        ...p,
+        cantiere: {
+          ...normalizeDefaults(cIn),
+          dataDocumento: String(cIn.dataDocumento || new Date().toISOString().slice(0, 10)),
+        },
+        economico: {
+          scontoPct: Number(p.economico?.scontoPct) || 0,
+          oneriSicurezza: Number(p.economico?.oneriSicurezza) || 0,
+          ivaPct: Number(p.economico?.ivaPct) || 0,
+        },
+        annotazioniNonAbbinate: Array.isArray(p.annotazioniNonAbbinate)
+          ? p.annotazioniNonAbbinate.map((a, idx) => normalizeAnnotazione(a, idx))
+          : [],
+      });
+      auditLog = Array.isArray(draft.auditLog) ? draft.auditLog.slice(0, 20) : [];
+    }
+
+    function goToStep(step) {
+      currentStep = Math.max(0, Math.min(3, Number(step)));
+      document.querySelectorAll(".step-btn").forEach(b => b.classList.toggle("active", Number(b.dataset.step) === currentStep));
+      document.querySelectorAll(".step-screen").forEach(s => s.classList.toggle("active", Number(s.dataset.step) === currentStep));
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function syncCantiereInputs() {
+      const c = progetto.cantiere;
+      for (const [id, key] of CANTIERE_FIELDS) {
+        document.getElementById(id).value = c[key] || "";
+      }
+    }
+
+    function registraAudit(azione, statoPrecedente, statoNuovo, dettaglio = "") {
+      const saldoText = progetto.riconciliazione.usaConfronto ? formatValutaIT(progetto.riconciliazione.saldoDifferenziale) : "N/A (opzionale)";
+      auditLog.unshift({ ts: new Date().toLocaleTimeString("it-IT"), azione, transizione: `${statoPrecedente} -> ${statoNuovo}`, saldo: saldoText, dettaglio });
+      auditLog = auditLog.slice(0, 20);
+    }
+
+    function transizioneStato(nuovoStato, azione, dettaglio = "") {
+      const prev = progetto.stato;
+      if ((nuovoStato === "EXPORTING_PHASE_2" || nuovoStato === "COMPLETED") && !(prev === "VERIFIED_PHASE_1" || prev === "EXPORTING_PHASE_2" || prev === "COMPLETED")) return false;
+      progetto.stato = nuovoStato;
+      progetto.confermatoDaUtenteAt = nuovoStato === "VERIFIED_PHASE_1" ? new Date().toISOString() : null;
+      registraAudit(azione, prev, nuovoStato, dettaglio);
+      persistDraft(true);
+      render();
+      return true;
+    }
+
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const res = String(reader.result || "");
+          const fallbackMime = file.name.toLowerCase().endsWith(".pdf") ? "application/pdf" : "application/octet-stream";
+          resolve({ mimeType: file.type || fallbackMime, data: res.split(",")[1] || "", name: file.name });
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function callGeminiServer(operation, parts, codiciNota = "") {
+      const settings = loadSettings();
+      const model = (settings.model || DEFAULT_MODEL).trim() || DEFAULT_MODEL;
+      const resp = await fetch("/api/gemini/extract", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          operation,
+          model,
+          parts: parts.map(p => ({ mimeType: p.mimeType, data: p.data })),
+          codiciNota,
+        }),
+      });
+      let data = {};
+      try {
+        data = await resp.json();
+      } catch (_) {}
+      if (!resp.ok) {
+        const msg = data.error || `HTTP ${resp.status}`;
+        if (resp.status === 429 && !String(msg).includes("429")) {
+          throw new Error(`Quota/rate limit (429): ${msg}`);
+        }
+        throw new Error(`[${model}] ${msg}`);
+      }
+      if (!data.result || typeof data.result !== "object") {
+        throw new Error(`Risposta vuota dal server (${model}).`);
+      }
+      return data.result;
+    }
+
+    async function passaggio1LeggiPdf() {
+      const statusEl = document.getElementById("aiStatus");
+      const logEl = document.getElementById("logBox");
+      if (!pdfFile) { statusEl.innerHTML = `<span class="status-ko">Carica prima il PDF originale</span>`; return; }
+      statusEl.textContent = "Passaggio 1: lettura PDF...";
+      try {
+        validaFileUpload(pdfFile, true);
+        const part = await fileToBase64(pdfFile);
+        const parsed = await callGeminiServer("pass1_pdf", [part]);
+        const prev = progetto.stato;
+        openGeomRows.clear();
+        progetto = ricalcolaProgetto({
+          ...progetto,
+          stato: "DRAFT",
+          confermatoDaUtenteAt: null,
+          annotazioniNonAbbinate: [],
+          pagine: (parsed.pagine || []).map(p => ({ numero: p.numero, voci: (p.voci || []).map(v => ({ ...v, prezzoUnitario: 0, importoForfettario: 0, confidenzaOCR: 1 })) }))
+        });
+        registraAudit("PASSAGGIO_1_PDF", prev, "DRAFT", pdfFile.name);
+        persistDraft(true);
+        statusEl.innerHTML = `<span class="status-ok">Passaggio 1 completato</span>`;
+        logEl.textContent = `PDF letto: ${pdfFile.name}`;
+        render();
+      } catch (err) {
+        statusEl.innerHTML = `<span class="status-err">Errore PDF</span>`;
+        logEl.textContent = String(err.message || err);
+      }
+    }
+
+    async function passaggio2AllineaFoto() {
+      const statusEl = document.getElementById("aiStatus");
+      const logEl = document.getElementById("logBox");
+      if (!imgFiles.length) { statusEl.innerHTML = `<span class="status-ko">Carica almeno una foto/scansione</span>`; return; }
+      statusEl.textContent = "Passaggio 2: allineamento manoscritti...";
+      try {
+        imgFiles.forEach(f => validaFileUpload(f, false));
+        const parts = await Promise.all(imgFiles.map(fileToBase64));
+        const codiciNota = progetto.pagine.flatMap(p => p.voci.map(v => `${v.codice}: ${v.descrizione.slice(0, 60)}`)).join("\n");
+        const parsed = await callGeminiServer("pass2_images", parts, codiciNota);
+        const codiciEsistenti = new Set(
+          progetto.pagine
+            .flatMap(p => p.voci.map(v => String(v.codice || "").trim().toLowerCase()))
+            .filter(Boolean)
+        );
+        const mappa = new Map();
+        const nonAllineate = [];
+        const nonAbbinate = [];
+        (parsed.annotazioni || []).forEach((a, idx) => {
+          const norm = normalizeAnnotazione(a, idx);
+          const key = norm.codiceRilevato.toLowerCase();
+          if (!key || !codiciEsistenti.has(key) || mappa.has(key)) {
+            nonAbbinate.push(norm);
+            return;
+          }
+          if (!norm.certo || norm.confidenza < 0.85) {
+            nonAllineate.push(`${norm.codiceRilevato} ("${norm.testoGrezzo}")`);
+          }
+          mappa.set(key, norm);
+        });
+        const prev = progetto.stato;
+        const pagineAgg = progetto.pagine.map(p => ({
+          ...p,
+          voci: p.voci.map(v => {
+            const ann = mappa.get(String(v.codice || "").trim().toLowerCase());
+            if (!ann) return v;
+            const tipo = ann.tipoStimato || v.tipo;
+            const nota = `Manoscritto: "${ann.testoGrezzo}"${ann.certo ? "" : " [ASTENSIONE: verificare]"}`;
+            if (!ann.certo) return { ...v, tipo, prezzoUnitario: 0, importoForfettario: 0, confidenzaOCR: 0.2, notaManoscritto: nota };
+            const val = Number(ann.valoreNumerico) || 0;
+            return {
+              ...v, tipo,
+              prezzoUnitario: tipo === "MISURA" ? val : v.prezzoUnitario,
+              importoForfettario: (tipo === "CORPO" || tipo === "DETRAZIONE") ? val : v.importoForfettario,
+              percentualeImprevisti: tipo === "IMPREVISTI" ? val : v.percentualeImprevisti,
+              confidenzaOCR: ann.confidenza || 0.9,
+              notaManoscritto: nota
+            };
+          })
+        }));
+        progetto = ricalcolaProgetto({
+          ...progetto,
+          stato: "DRAFT",
+          confermatoDaUtenteAt: null,
+          totaleDichiaratoManoscritto: parsed.totaleDichiaratoManoscritto || progetto.totaleDichiaratoManoscritto,
+          annotazioniNonAbbinate: nonAbbinate,
+          pagine: pagineAgg
+        });
+        registraAudit("PASSAGGIO_2_FOTO", prev, "DRAFT", `${imgFiles.length} foto, ${nonAllineate.length} in astensione, ${nonAbbinate.length} non abbinate`);
+        persistDraft(true);
+        statusEl.innerHTML = nonAbbinate.length
+          ? `<span class="status-ko">Passaggio 2 completato (${nonAbbinate.length} da abbinare)</span>`
+          : `<span class="status-ok">Passaggio 2 completato</span>`;
+        logEl.textContent = `Foto allineate: ${imgFiles.map(f => f.name).join(", ")}\nIn astensione: ${nonAllineate.join(", ") || "nessuna"}\nNon abbinate (assegnazione manuale): ${nonAbbinate.length}`;
+        render();
+      } catch (err) {
+        statusEl.innerHTML = `<span class="status-err">Errore Foto</span>`;
+        logEl.textContent = String(err.message || err);
+      }
+    }
+
+    function downloadFile(content, filename, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function esportaAuditJson() {
+      const payload = {
+        esportatoAt: new Date().toISOString(),
+        stato: progetto.stato,
+        stilePdf: "studio",
+        usaConfrontoDichiarato: progetto.usaConfrontoDichiarato,
+        totaleDichiaratoManoscritto: progetto.totaleDichiaratoManoscritto,
+        confermatoDaUtenteAt: progetto.confermatoDaUtenteAt,
+        cantiere: progetto.cantiere,
+        economico: progetto.economico,
+        riconciliazione: progetto.riconciliazione,
+        annotazioniNonAbbinate: Array.isArray(progetto.annotazioniNonAbbinate) ? progetto.annotazioniNonAbbinate : [],
+        pagine: progetto.pagine.map(p => ({ numero: p.numero, riportoIniziale: p.riportoIniziale, subtotaleVoci: p.subtotaleVoci, aRiportare: p.aRiportare, voci: p.voci.map(({ _importo, ...r }) => ({ ...r, importoCalcolato: _importo })) })),
+        auditLog
+      };
+      downloadFile(JSON.stringify(payload, null, 2), `computo-audit-${progetto.cantiere.dataDocumento || "export"}.json`, "application/json");
+      registraAudit("EXPORT_AUDIT_JSON", progetto.stato, progetto.stato);
+      persistDraft(true);
+      render();
+    }
+
+    function esportaAuditCsv() {
+      const sep = ";";
+      const esc = (v) => `"${String(v ?? "").replaceAll('"', '""')}"`;
+      const fmtNum = (n) => roundHalfUp2(Number(n) || 0).toFixed(2).replace(".", ",");
+      const rows = [["Pagina", "Codice", "Descrizione", "Tipo", "U.M.", "Quantita", "Prezzo_o_Forfait_o_Pct", "Importo_Calcolato", "Confidenza_OCR", "Nota_Manoscritto"].join(sep)];
+      for (const p of progetto.pagine) {
+        rows.push([p.numero, "RIPORTO", "RIPORTO DA PAGINA PRECEDENTE", "", "", "", "", fmtNum(p.riportoIniziale), "", ""].map(esc).join(sep));
+        for (const v of p.voci) {
+          const val = v.tipo === "CORPO" ? v.importoForfettario : v.tipo === "IMPREVISTI" ? v.percentualeImprevisti : v.prezzoUnitario;
+          rows.push([p.numero, v.codice, v.descrizione, v.tipo, v.unitaMisura, String(v.quantita).replace(".", ","), String(val ?? 0).replace(".", ","), fmtNum(v._importo), v.confidenzaOCR, v.notaManoscritto || ""].map(esc).join(sep));
+        }
+        rows.push([p.numero, "A_RIPORTARE", "A RIPORTARE / TOTALE PROGRESSIVO", "", "", "", "", fmtNum(p.aRiportare), "", ""].map(esc).join(sep));
+      }
+      const eco = progetto.economico || {};
+      rows.push(["", "", "", "", "", "", "", "", "", ""].map(esc).join(sep));
+      rows.push(["QE", "LAVORI", "TOTALE LAVORI", "", "", "", "", fmtNum(eco.totaleLavori ?? progetto.totaleGenerale), "", ""].map(esc).join(sep));
+      rows.push(["QE", "SCONTO", `RIBASSO / SCONTO (${fmtNum(eco.scontoPct)}%)`, "", "%", fmtNum(eco.scontoPct), "", fmtNum(-(eco.importoSconto || 0)), "", ""].map(esc).join(sep));
+      rows.push(["QE", "NETTO", "LAVORI AL NETTO DEL RIBASSO", "", "", "", "", fmtNum(eco.lavoriNetti ?? progetto.totaleGenerale), "", ""].map(esc).join(sep));
+      rows.push(["QE", "SICUREZZA", "ONERI SICUREZZA NON SOGGETTI A RIBASSO", "", "", "", "", fmtNum(eco.oneriSicurezza), "", ""].map(esc).join(sep));
+      rows.push(["QE", "IMPONIBILE", "TOTALE IMPONIBILE", "", "", "", "", fmtNum(eco.imponibile ?? progetto.totaleGenerale), "", ""].map(esc).join(sep));
+      rows.push(["QE", "IVA", `IVA (${fmtNum(eco.ivaPct)}%)`, "", "%", fmtNum(eco.ivaPct), "", fmtNum(eco.importoIva), "", ""].map(esc).join(sep));
+      rows.push(["QE", "TOTALE", "TOTALE COMPLESSIVO (IVA INCLUSA)", "", "", "", "", fmtNum(eco.totaleLordo ?? progetto.totaleGenerale), "", ""].map(esc).join(sep));
+
+      downloadFile("\uFEFF" + rows.join("\n"), `computo-audit-${progetto.cantiere.dataDocumento || "export"}.csv`, "text/csv;charset=utf-8;");
+      registraAudit("EXPORT_AUDIT_CSV", progetto.stato, progetto.stato);
+      persistDraft(true);
+      render();
+    }
+
+    async function esportaExcelXlsx() {
+      const btn = document.getElementById("btnExportXlsx");
+      const statusEl = document.getElementById("exportStatus");
+      btn.disabled = true;
+      statusEl.textContent = "Generazione file Excel con formule...";
+      try {
+        const payload = {
+          cantiere: progetto.cantiere,
+          economico: {
+            scontoPct: progetto.economico.scontoPct,
+            oneriSicurezza: progetto.economico.oneriSicurezza,
+            ivaPct: progetto.economico.ivaPct,
+          },
+          pagine: progetto.pagine.map(p => ({
+            numero: p.numero,
+            voci: p.voci.map(({ _importo, ...r }) => r),
+          })),
+        };
+        const resp = await fetch("/api/export/xlsx", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        if (!resp.ok) {
+          let errMsg = `HTTP ${resp.status}`;
+          try {
+            const errJson = await resp.json();
+            if (errJson.error) errMsg = errJson.error;
+          } catch (_) {}
+          throw new Error(errMsg);
+        }
+        const blob = await resp.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `computo-metrico-${progetto.cantiere.dataDocumento || "export"}.xlsx`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        registraAudit("EXPORT_EXCEL_XLSX", progetto.stato, progetto.stato);
+        persistDraft(true);
+        statusEl.innerHTML = `<span class="status-ok">Excel (.xlsx) scaricato</span>`;
+        render();
+      } catch (err) {
+        statusEl.innerHTML = `<span class="status-err">Errore export Excel: ${escapeHtml(err.message || err)}</span>`;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function saveCurrentToArchive(customName) {
+      const defaultTitle = [progetto.cantiere.oggettoLavori, progetto.cantiere.comune].filter(Boolean).join(" – ") || `Computo ${progetto.cantiere.dataDocumento || new Date().toISOString().slice(0, 10)}`;
+      const name = String(customName || "").trim() || defaultTitle;
+      const list = loadArchive();
+      const snapshot = {
+        id: `arch-${Date.now()}`,
+        name,
+        savedAt: new Date().toISOString(),
+        progetto: {
+          ...JSON.parse(JSON.stringify(progetto)),
+          pagine: progetto.pagine.map(p => ({
+            numero: p.numero,
+            voci: p.voci.map(({ _importo, ...r }) => r),
+          })),
+        },
+        auditLog: JSON.parse(JSON.stringify(auditLog)),
+      };
+      list.unshift(snapshot);
+      saveArchive(list.slice(0, 30));
+      renderArchiveList();
+      return name;
+    }
+
+    async function importaAuditJsonFile(file) {
+      const archiveMsg = document.getElementById("archiveMsg");
+      const exportStatus = document.getElementById("exportStatus");
+      const setMsg = (html) => {
+        if (document.getElementById("archiveModal").classList.contains("open")) {
+          archiveMsg.innerHTML = html;
+        } else {
+          exportStatus.innerHTML = html;
+        }
+      };
+      if (!file) return;
+      if (file.size > 10 * 1024 * 1024) {
+        setMsg(`<span class="status-err">File JSON troppo grande (max 10 MB).</span>`);
+        return;
+      }
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        if (!parsed || typeof parsed !== "object" || !Array.isArray(parsed.pagine)) {
+          throw new Error("Formato non riconosciuto: manca la sezione 'pagine'.");
+        }
+        applyImportedProject(parsed, parsed.auditLog || [], `IMPORT_JSON: ${file.name}`);
+        closeArchiveModal();
+        exportStatus.innerHTML = `<span class="status-ok">Computo importato: ${escapeHtml(file.name)}</span>`;
+      } catch (err) {
+        setMsg(`<span class="status-err">Importazione fallita: ${escapeHtml(err.message || err)}</span>`);
+      }
+    }
+
+    function buildPrintSheet() {
+      const sheet = document.getElementById("printSheet");
+      sheet.className = "print-sheet";
+      const c = progetto.cantiere;
+      const rec = progetto.riconciliazione;
+      const eco = progetto.economico || {};
+      const settings = loadSettings();
+      const logoHtml = isValidLogoDataUrl(settings.studioLogo)
+        ? `<img class="cover-logo" src="${settings.studioLogo}" alt="Logo studio" />`
+        : "";
+      const hasEco = (eco.scontoPct > 0) || (eco.oneriSicurezza > 0) || (eco.ivaPct > 0);
+      const saldoLabel = rec.usaConfronto ? formatValutaIT(rec.saldoDifferenziale) : "Non confrontato (opzionale)";
+      const mainTotalVal = hasEco ? eco.totaleLordo : progetto.totaleGenerale;
+      const mainTotalLabel = hasEco ? "TOTALE COMPLESSIVO (QUADRO ECONOMICO)" : "TOTALE GENERALE RICALCOLATO";
+
+      const ecoSubParts = [];
+      if (hasEco) {
+        ecoSubParts.push(`Lavori: ${formatValutaIT(eco.totaleLavori)}`);
+        if (eco.scontoPct > 0) ecoSubParts.push(`Sconto ${eco.scontoPct}%: -${formatValutaIT(eco.importoSconto)}`);
+        if (eco.oneriSicurezza > 0) ecoSubParts.push(`Oneri sic.: ${formatValutaIT(eco.oneriSicurezza)}`);
+        if (eco.ivaPct > 0) ecoSubParts.push(`IVA ${eco.ivaPct}%: ${formatValutaIT(eco.importoIva)}`);
+      }
+
+      const coverHtml = `
+        <div class="cover">
+          <div>
+            ${logoHtml}
+            <span class="cover-kicker">ComputoMetrico AI · Studio Tecnico Moderno</span>
+            <h1>COMPUTO METRICO ESTIMATIVO</h1>
+            <div class="cover-oggetto"><strong>Oggetto dei lavori:</strong> ${escapeHtml(c.oggettoLavori || "-")}</div>
+            <table class="cover-meta">
+              <tr><td>Comune</td><td>${escapeHtml(c.comune || "-")}</td></tr>
+              ${c.indirizzo ? `<tr><td>Indirizzo cantiere</td><td>${escapeHtml(c.indirizzo)}</td></tr>` : ""}
+              ${c.codicePratica ? `<tr><td>CUP / CIG / Pratica</td><td>${escapeHtml(c.codicePratica)}</td></tr>` : ""}
+              <tr><td>Committente</td><td>${escapeHtml(c.committente || "-")}</td></tr>
+              <tr><td>Impresa esecutrice</td><td>${escapeHtml(c.impresa || "-")}</td></tr>
+              ${c.partitaIvaImpresa ? `<tr><td>P.IVA / C.F. Impresa</td><td>${escapeHtml(c.partitaIvaImpresa)}</td></tr>` : ""}
+              <tr><td>Progettista / D.L.</td><td>${escapeHtml(c.progettista || "-")}</td></tr>
+              ${c.contattoStudio ? `<tr><td>Contatti Studio</td><td>${escapeHtml(c.contattoStudio)}</td></tr>` : ""}
+              <tr><td>Data documento</td><td>${escapeHtml(c.dataDocumento || "-")}</td></tr>
+              <tr><td>Saldo vs dichiarato (opzionale)</td><td>${escapeHtml(saldoLabel)}</td></tr>
+            </table>
+          </div>
+          <div class="cover-total">
+            <span>${mainTotalLabel}</span>
+            <strong>${formatValutaIT(mainTotalVal)}</strong>
+            ${ecoSubParts.length ? `<div class="cover-total-sub">${escapeHtml(ecoSubParts.join(" · "))}</div>` : ""}
+          </div>
+        </div>
+      `;
+
+      const qeCartiglioHtml = hasEco ? `
+        <table class="cartiglio-qe">
+          <tr><td>Totale lavori</td><td>${formatValutaIT(eco.totaleLavori)}</td></tr>
+          ${eco.scontoPct > 0 ? `<tr><td>Ribasso / Sconto (${eco.scontoPct}%)</td><td>-${formatValutaIT(eco.importoSconto)}</td></tr><tr><td>Lavori al netto del ribasso</td><td>${formatValutaIT(eco.lavoriNetti)}</td></tr>` : ""}
+          ${eco.oneriSicurezza > 0 ? `<tr><td>Oneri sicurezza non soggetti a ribasso</td><td>${formatValutaIT(eco.oneriSicurezza)}</td></tr>` : ""}
+          <tr><td><strong>Totale imponibile</strong></td><td><strong>${formatValutaIT(eco.imponibile)}</strong></td></tr>
+          ${eco.ivaPct > 0 ? `<tr><td>IVA (${eco.ivaPct}%)</td><td>${formatValutaIT(eco.importoIva)}</td></tr>` : ""}
+        </table>
+      ` : "";
+
+      const pagesHtml = progetto.pagine.map((p, idx) => {
+        const isLast = idx === progetto.pagine.length - 1;
+        return `
+          <div class="page-section">
+            <div class="page-head">
+              <h3>Pagina ${p.numero} · ${escapeHtml(c.oggettoLavori || "Computo Metrico")}</h3>
+              <span>${escapeHtml(c.comune || "")} · ${escapeHtml(c.dataDocumento || "")}</span>
+            </div>
+            <table class="print-table">
+              <thead>
+                <tr>
+                  <th style="width:9%;">Cod.</th>
+                  <th>Descrizione integrale e geometria</th>
+                  <th style="width:9%;">U.M.</th>
+                  <th style="width:10%; text-align:right;">Qtà</th>
+                  <th style="width:14%; text-align:right;">Prezzo Unit.</th>
+                  <th style="width:15%; text-align:right;">Importo</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="riporto-print"><td colspan="5">RIPORTO DA PAGINA PRECEDENTE</td><td style="text-align:right;">${formatValutaIT(p.riportoIniziale)}</td></tr>
+                ${p.voci.map(v => {
+                  const g = v.geometria;
+                  const geomText = g ? `Par.ug.: ${g.partiUguali ?? "-"} · L: ${g.lunghezza ?? "-"} · Lar: ${g.larghezza ?? "-"} · H: ${g.altezza ?? "-"} · Peso: ${g.peso ?? "-"}` : "";
+                  return `<tr><td>${escapeHtml(v.codice)}</td><td><div>${escapeHtml(v.descrizione).replaceAll("\n", "<br>")}<span class="tipo-tag">${escapeHtml(v.tipo)}</span></div>${geomText ? `<div class="geom-sub">${escapeHtml(geomText)}</div>` : ""}</td><td>${escapeHtml(v.unitaMisura)}</td><td style="text-align:right;">${v.quantita}</td><td style="text-align:right;">${formatPrezzoUnitario(v)}</td><td style="text-align:right;">${formatValutaIT(v._importo)}</td></tr>`;
+                }).join("")}
+                <tr class="riporto-print"><td colspan="5">A RIPORTARE / TOTALE PROGRESSIVO</td><td style="text-align:right;">${formatValutaIT(p.aRiportare)}</td></tr>
+              </tbody>
+            </table>
+            ${isLast ? `<div class="cartiglio">${qeCartiglioHtml}<div class="cartiglio-tot"><strong>${hasEco ? "TOTALE COMPLESSIVO (IVA INCLUSA)" : "TOTALE GENERALE COMPUTO"}:</strong> ${formatValutaIT(mainTotalVal)}</div><div style="font-size:8.6pt; margin-top:4px; color:#334155;">Conferma Fase 1: ${progetto.confermatoDaUtenteAt ? new Date(progetto.confermatoDaUtenteAt).toLocaleString("it-IT") : "-"} · Saldo: ${escapeHtml(saldoLabel)}</div><div class="firma-grid"><div class="firma-box">Il Progettista / Direttore dei Lavori</div><div class="firma-box">L'Impresa Esecutrice / Per Conto</div></div></div>` : ""}
+          </div>
+        `;
+      }).join("");
+      sheet.innerHTML = coverHtml + pagesHtml;
+    }
+
+    function render() {
+      document.getElementById("statoBadge").textContent = `STATO: ${progetto.stato}`;
+      document.getElementById("toggleDichiarato").checked = progetto.usaConfrontoDichiarato;
+      document.getElementById("dichiaratoWrap").style.display = progetto.usaConfrontoDichiarato ? "flex" : "none";
+      document.getElementById("dichiaratoInput").value = progetto.totaleDichiaratoManoscritto.toFixed(2).replace(".", ",");
+      document.getElementById("confirmMeta").textContent = progetto.confermatoDaUtenteAt ? `Confermato: ${new Date(progetto.confermatoDaUtenteAt).toLocaleString("it-IT")}` : "In attesa di conferma esplicita";
+
+      const rec = progetto.riconciliazione;
+      const eco = progetto.economico;
+      const lowCount = rec.vociBassaConfidenza.length;
+      document.getElementById("filterLowConf").checked = filterOnlyLowConf;
+      document.getElementById("filterLowConfLabel").textContent = `Solo voci da verificare (${lowCount})`;
+
+      const btnSplit = document.getElementById("btnToggleSplit");
+      btnSplit.textContent = splitViewOpen ? "Nascondi fonti originali" : "Affianca fonti originali";
+      document.getElementById("pipelineSplit").classList.toggle("active", splitViewOpen);
+      document.getElementById("inlinePreviewPanel").style.display = splitViewOpen ? "block" : "none";
+
+      let badgeHtml = "";
+      if (!rec.usaConfronto) badgeHtml = `<span class="status-info">CONFRONTO OPZIONALE DISATTIVATO</span>`;
+      else if (rec.quadrato) badgeHtml = `<span class="status-ok">QUADRATO (0,00 \u20AC)</span>`;
+      else badgeHtml = `<span class="status-ko">SCOSTAMENTO: ${formatValutaIT(rec.saldoDifferenziale)} (non bloccante)</span>`;
+
+      document.getElementById("reconBox").innerHTML = `
+        <div>
+          <div><strong>Totale lavori:</strong> ${formatValutaIT(rec.totaleRicalcolato)}</div>
+          <div class="muted">${rec.usaConfronto ? `Totale dichiarato: ${formatValutaIT(rec.totaleDichiaratoManoscritto)} · Saldo: ${formatValutaIT(rec.saldoDifferenziale)} · ` : ""}Voci dubbie: ${lowCount}</div>
+        </div>
+        ${badgeHtml}
+      `;
+
+      // Quadro Economico inputs & summary
+      const scontoEl = document.getElementById("qeScontoInput");
+      const oneriEl = document.getElementById("qeOneriInput");
+      const ivaEl = document.getElementById("qeIvaSelect");
+      if (document.activeElement !== scontoEl) scontoEl.value = eco.scontoPct ? String(eco.scontoPct).replace(".", ",") : "";
+      if (document.activeElement !== oneriEl) oneriEl.value = eco.oneriSicurezza ? eco.oneriSicurezza.toFixed(2).replace(".", ",") : "";
+      const ivaStr = String(eco.ivaPct ?? 0);
+      if (![...ivaEl.options].some(o => o.value === ivaStr)) ivaEl.value = "0";
+      else ivaEl.value = ivaStr;
+
+      document.getElementById("qeSummary").innerHTML = `
+        <div class="qe-line"><span>Totale lavori</span><strong>${formatValutaIT(eco.totaleLavori)}</strong></div>
+        ${eco.scontoPct > 0 ? `<div class="qe-line"><span>Ribasso / Sconto (${eco.scontoPct}%)</span><strong>-${formatValutaIT(eco.importoSconto)}</strong></div><div class="qe-line"><span>Lavori al netto del ribasso</span><strong>${formatValutaIT(eco.lavoriNetti)}</strong></div>` : ""}
+        ${eco.oneriSicurezza > 0 ? `<div class="qe-line"><span>Oneri sicurezza (non sogg. a ribasso)</span><strong>${formatValutaIT(eco.oneriSicurezza)}</strong></div>` : ""}
+        <div class="qe-line"><span>Totale imponibile</span><strong>${formatValutaIT(eco.imponibile)}</strong></div>
+        ${eco.ivaPct > 0 ? `<div class="qe-line"><span>IVA (${eco.ivaPct}%)</span><strong>${formatValutaIT(eco.importoIva)}</strong></div>` : ""}
+        <div class="qe-line total"><span>Totale complessivo</span><strong>${formatValutaIT(eco.totaleLordo)}</strong></div>
+      `;
+
+      const isVerified = progetto.stato === "VERIFIED_PHASE_1" || progetto.stato === "COMPLETED";
+      document.getElementById("btnConfirmOk").disabled = isVerified;
+      document.getElementById("btnReopenGate").disabled = progetto.stato === "DRAFT";
+      document.getElementById("btnPrintPdf").disabled = !isVerified;
+
+      document.getElementById("auditList").innerHTML = auditLog.length
+        ? auditLog.map(a => `<li class="audit-item"><strong>[${escapeHtml(a.ts)}] ${escapeHtml(a.azione)}</strong> · ${escapeHtml(a.transizione)} · Saldo: ${escapeHtml(a.saldo)} ${a.dettaglio ? `· ${escapeHtml(a.dettaglio)}` : ""}</li>`).join("")
+        : `<li class="muted">Nessuna transizione registrata ancora.</li>`;
+
+      renderUnmatchedPanel();
+
+      const container = document.getElementById("pagesContainer");
+      const geomFields = [
+        ["partiUguali", "Par. ug."],
+        ["lunghezza", "L"],
+        ["larghezza", "Lar"],
+        ["altezza", "H"],
+        ["peso", "Peso"],
+      ];
+
+      container.innerHTML = progetto.pagine.map((p, pIdx) => {
+        const visibleRows = p.voci.map((v, vIdx) => ({ v, vIdx })).filter(({ v }) => {
+          if (!filterOnlyLowConf) return true;
+          return typeof v.confidenzaOCR === "number" && v.confidenzaOCR < 0.85;
+        });
+
+        const rowsHtml = visibleRows.length ? visibleRows.map(({ v, vIdx }) => {
+          const low = typeof v.confidenzaOCR === "number" && v.confidenzaOCR < 0.85;
+          const valField = v.tipo === "CORPO" ? "importoForfettario" : v.tipo === "IMPREVISTI" ? "percentualeImprevisti" : "prezzoUnitario";
+          const valCurrent = v[valField] ?? 0;
+          const geomOpen = openGeomRows.has(v.id);
+          const hasGeom = v.geometria && Object.values(v.geometria).some(x => x !== undefined && x !== null && String(x).trim() !== "");
+          const mainRow = `
+            <tr class="${low ? "low-conf" : ""}">
+              <td><input class="code-edit" type="text" data-p="${pIdx}" data-v="${vIdx}" data-field="codice" value="${escapeHtml(v.codice)}" aria-label="Codice voce" /></td>
+              <td>
+                <textarea class="desc-edit" data-p="${pIdx}" data-v="${vIdx}" data-field="descrizione" aria-label="Descrizione voce ${escapeHtml(v.codice)}">${escapeHtml(v.descrizione)}</textarea>
+                ${low ? `<span class="badge-warn">Astensione / OCR ${(v.confidenzaOCR * 100).toFixed(0)}%</span>` : ""}
+                ${v.notaManoscritto ? `<div class="raw-note">${escapeHtml(v.notaManoscritto)}</div>` : ""}
+              </td>
+              <td>
+                <select data-p="${pIdx}" data-v="${vIdx}" data-field="tipo">${["MISURA","CORPO","COMPRESO","IMPREVISTI","DETRAZIONE"].map(t => `<option value="${t}" ${v.tipo===t?"selected":""}>${t}</option>`).join("")}</select>
+                <div style="margin-top:4px;"><input class="um-edit" type="text" data-p="${pIdx}" data-v="${vIdx}" data-field="unitaMisura" value="${escapeHtml(v.unitaMisura)}" placeholder="U.M." aria-label="Unità di misura" /></div>
+              </td>
+              <td class="num"><input class="num-edit" type="text" inputmode="decimal" data-p="${pIdx}" data-v="${vIdx}" data-field="quantita" value="${String(v.quantita).replace(".", ",")}" /></td>
+              <td class="num">${v.tipo === "COMPRESO" ? `<span>COMPRESO</span>` : `<input class="num-edit" type="text" inputmode="decimal" data-p="${pIdx}" data-v="${vIdx}" data-field="${valField}" value="${String(valCurrent).replace(".", ",")}" /><div class="muted">${formatPrezzoUnitario(v)}</div>`}</td>
+              <td class="num">
+                <strong>${formatValutaIT(v._importo)}</strong>
+                <div class="row-actions" style="justify-content:flex-end;">
+                  <button type="button" class="btn-xs ${hasGeom || geomOpen ? "ok" : ""}" data-geom-toggle="${pIdx}:${vIdx}" title="Geometria e formula quantità">Geom.</button>
+                  <button type="button" class="btn-xs" data-move-up="${pIdx}:${vIdx}" ${vIdx === 0 ? "disabled" : ""} title="Sposta su">↑</button>
+                  <button type="button" class="btn-xs" data-move-down="${pIdx}:${vIdx}" ${vIdx === p.voci.length - 1 ? "disabled" : ""} title="Sposta giù">↓</button>
+                  ${low ? `<button type="button" class="btn-xs ok" data-mark-ok="${pIdx}:${vIdx}" title="Segna come verificata">✓</button>` : ""}
+                  <button type="button" class="btn-xs danger" data-del-row="${pIdx}:${vIdx}" title="Elimina voce">Elimina</button>
+                </div>
+              </td>
+            </tr>`;
+
+          const geomRow = geomOpen ? `
+            <tr class="geom-row">
+              <td colspan="6">
+                <div class="geom-grid">
+                  ${geomFields.map(([gk, glabel]) => {
+                    const gv = v.geometria?.[gk];
+                    const disp = gv !== undefined && gv !== null ? String(gv).replace(".", ",") : "";
+                    return `<div class="field"><label>${glabel}</label><input type="text" inputmode="decimal" data-geom-p="${pIdx}" data-geom-v="${vIdx}" data-geom-key="${gk}" value="${escapeHtml(disp)}" placeholder="-" /></div>`;
+                  }).join("")}
+                  <button type="button" class="btn-primary btn-sm" data-geom-calc="${pIdx}:${vIdx}">Calcola Qtà</button>
+                  <span class="muted">Prodotto dei fattori compilati → aggiorna automaticamente la quantità.</span>
+                </div>
+              </td>
+            </tr>` : "";
+
+          return mainRow + geomRow;
+        }).join("") : `<tr><td colspan="6" class="muted" style="text-align:center; padding:12px;">${filterOnlyLowConf ? "Nessuna voce da verificare in questa pagina." : "Nessuna voce presente. Usa \"+ Aggiungi voce\" per inserirne una."}</td></tr>`;
+
+        return `
+          <div style="margin-bottom:18px;">
+            <div class="page-head-row">
+              <h4>Pagina ${p.numero}</h4>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button type="button" class="btn-secondary btn-sm" data-add-row="${pIdx}">+ Aggiungi voce</button>
+                <button type="button" class="btn-secondary btn-sm" data-del-page="${pIdx}" ${progetto.pagine.length <= 1 ? "disabled" : ""}>Elimina pagina</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Codice</th><th>Descrizione (modificabile)</th><th>Tipo / U.M.</th><th class="num">Qt\u00e0</th><th class="num">Prezzo / % / A.C.</th><th class="num">Importo & Azioni</th></tr></thead>
+                <tbody>
+                  <tr class="riporto-row"><td colspan="5">RIPORTO DA PAGINA PRECEDENTE</td><td class="num">${formatValutaIT(p.riportoIniziale)}</td></tr>
+                  ${rowsHtml}
+                  <tr class="riporto-row"><td colspan="5">A RIPORTARE / TOTALE PROGRESSIVO</td><td class="num">${formatValutaIT(p.aRiportare)}</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      // Page actions
+      container.querySelectorAll("[data-add-row]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const pIdx = Number(btn.dataset.addRow);
+          const page = progetto.pagine[pIdx];
+          if (!page) return;
+          const nextNum = page.voci.length + 1;
+          page.voci.push({
+            id: `p${page.numero}-v${Date.now()}`,
+            codice: `N.${String(nextNum).padStart(2, "0")}`,
+            descrizione: "Nuova voce di computo",
+            tipo: "MISURA",
+            unitaMisura: "cad",
+            quantita: 1,
+            prezzoUnitario: 0,
+            importoForfettario: 0,
+            percentualeImprevisti: 0,
+            confidenzaOCR: 1,
+            geometria: null,
+            notaManoscritto: "",
+          });
+          invalidateGateAndRecalc("AGGIUNTA_VOCE", `Pag. ${page.numero}`);
+        });
+      });
+
+      container.querySelectorAll("[data-del-page]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (progetto.pagine.length <= 1) return;
+          const pIdx = Number(btn.dataset.delPage);
+          const removed = progetto.pagine.splice(pIdx, 1)[0];
+          (removed?.voci || []).forEach(v => openGeomRows.delete(v.id));
+          invalidateGateAndRecalc("ELIMINA_PAGINA", `Pag. ${removed?.numero ?? pIdx + 1}`);
+        });
+      });
+
+      // Inline text edits (codice, unitaMisura, descrizione)
+      container.querySelectorAll("textarea.desc-edit, input.code-edit, input.um-edit").forEach((el) => {
+        el.addEventListener("input", (e) => {
+          const pIdx = Number(e.target.dataset.p), vIdx = Number(e.target.dataset.v), field = e.target.dataset.field;
+          const voce = progetto.pagine[pIdx].voci[vIdx];
+          voce[field] = e.target.value;
+          if (progetto.stato !== "DRAFT") {
+            const prev = progetto.stato;
+            progetto.stato = "DRAFT";
+            progetto.confermatoDaUtenteAt = null;
+            document.getElementById("statoBadge").textContent = "STATO: DRAFT";
+            registraAudit(`MODIFICA_${field.toUpperCase()}`, prev, "DRAFT", voce.codice);
+          }
+          persistDraft();
+          buildPrintSheet();
+        });
+        el.addEventListener("change", (e) => {
+          const pIdx = Number(e.target.dataset.p), vIdx = Number(e.target.dataset.v), field = e.target.dataset.field;
+          const voce = progetto.pagine[pIdx].voci[vIdx];
+          registraAudit(`MODIFICA_${field.toUpperCase()}`, progetto.stato, progetto.stato, voce.codice);
+          persistDraft(true);
+          buildPrintSheet();
+        });
+      });
+
+      // Numeric / type edits
+      container.querySelectorAll("input.num-edit, select[data-field='tipo']").forEach((el) => {
+        el.addEventListener("change", (e) => {
+          const pIdx = Number(e.target.dataset.p), vIdx = Number(e.target.dataset.v), field = e.target.dataset.field;
+          const voce = progetto.pagine[pIdx].voci[vIdx];
+          if (field === "tipo") voce.tipo = e.target.value;
+          else voce[field] = parseDecimalIT(e.target.value);
+          voce.confidenzaOCR = 1;
+          invalidateGateAndRecalc("MODIFICA_VOCE", `${voce.codice}.${field}`);
+        });
+      });
+
+      // Row actions
+      container.querySelectorAll("[data-geom-toggle]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const [pIdx, vIdx] = btn.dataset.geomToggle.split(":").map(Number);
+          const voce = progetto.pagine[pIdx]?.voci[vIdx];
+          if (!voce) return;
+          if (openGeomRows.has(voce.id)) openGeomRows.delete(voce.id);
+          else openGeomRows.add(voce.id);
+          render();
+        });
+      });
+
+      container.querySelectorAll("[data-move-up]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const [pIdx, vIdx] = btn.dataset.moveUp.split(":").map(Number);
+          const voci = progetto.pagine[pIdx]?.voci;
+          if (!voci || vIdx <= 0) return;
+          [voci[vIdx - 1], voci[vIdx]] = [voci[vIdx], voci[vIdx - 1]];
+          invalidateGateAndRecalc("RIORDINA_VOCE", voci[vIdx - 1].codice);
+        });
+      });
+
+      container.querySelectorAll("[data-move-down]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const [pIdx, vIdx] = btn.dataset.moveDown.split(":").map(Number);
+          const voci = progetto.pagine[pIdx]?.voci;
+          if (!voci || vIdx >= voci.length - 1) return;
+          [voci[vIdx], voci[vIdx + 1]] = [voci[vIdx + 1], voci[vIdx]];
+          invalidateGateAndRecalc("RIORDINA_VOCE", voci[vIdx + 1].codice);
+        });
+      });
+
+      container.querySelectorAll("[data-mark-ok]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const [pIdx, vIdx] = btn.dataset.markOk.split(":").map(Number);
+          const voce = progetto.pagine[pIdx]?.voci[vIdx];
+          if (!voce) return;
+          voce.confidenzaOCR = 1;
+          registraAudit("VOCE_VERIFICATA", progetto.stato, progetto.stato, voce.codice);
+          progetto = ricalcolaProgetto(progetto);
+          persistDraft(true);
+          render();
+        });
+      });
+
+      container.querySelectorAll("[data-del-row]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const [pIdx, vIdx] = btn.dataset.delRow.split(":").map(Number);
+          const voce = progetto.pagine[pIdx]?.voci.splice(vIdx, 1)[0];
+          if (!voce) return;
+          openGeomRows.delete(voce.id);
+          invalidateGateAndRecalc("ELIMINA_VOCE", voce.codice);
+        });
+      });
+
+      // Geometry inputs & calc
+      container.querySelectorAll("[data-geom-key]").forEach((inp) => {
+        inp.addEventListener("input", (e) => {
+          const pIdx = Number(e.target.dataset.geomP), vIdx = Number(e.target.dataset.geomV), key = e.target.dataset.geomKey;
+          const voce = progetto.pagine[pIdx]?.voci[vIdx];
+          if (!voce) return;
+          if (!voce.geometria || typeof voce.geometria !== "object") voce.geometria = {};
+          const raw = e.target.value.trim();
+          if (raw === "") delete voce.geometria[key];
+          else voce.geometria[key] = parseDecimalIT(raw);
+          if (!Object.keys(voce.geometria).length) voce.geometria = null;
+          persistDraft();
+          buildPrintSheet();
+        });
+      });
+
+      container.querySelectorAll("[data-geom-calc]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const [pIdx, vIdx] = btn.dataset.geomCalc.split(":").map(Number);
+          const voce = progetto.pagine[pIdx]?.voci[vIdx];
+          if (!voce) return;
+          const qta = calcolaQuantitaDaGeometria(voce.geometria);
+          if (qta === null) return;
+          voce.quantita = qta;
+          voce.confidenzaOCR = 1;
+          invalidateGateAndRecalc("CALCOLO_GEOMETRIA", `${voce.codice} = ${qta}`);
+        });
+      });
+
+      buildPrintSheet();
+    }
+
+    function renderUnmatchedPanel() {
+      const panel = document.getElementById("unmatchedPanel");
+      const items = Array.isArray(progetto.annotazioniNonAbbinate) ? progetto.annotazioniNonAbbinate : [];
+      if (!items.length) {
+        panel.style.display = "none";
+        panel.innerHTML = "";
+        return;
+      }
+
+      const targetOptions = progetto.pagine.flatMap((p, pIdx) =>
+        p.voci.map((v, vIdx) => {
+          const shortDesc = String(v.descrizione || "").replace(/\s+/g, " ").trim().slice(0, 56);
+          return `<option value="${pIdx}:${vIdx}">Pag. ${p.numero} · ${escapeHtml(v.codice)} — ${escapeHtml(shortDesc)}${v.descrizione && v.descrizione.length > 56 ? "…" : ""}</option>`;
+        })
+      ).join("");
+
+      panel.style.display = "block";
+      panel.innerHTML = `
+        <div class="unmatched-head">
+          <div>
+            <strong>Annotazioni manoscritte non abbinate (${items.length})</strong>
+            <div class="muted">L'AI non ha trovato un codice corrispondente: assegnale a una voce esistente, crea una nuova voce o ignorale.</div>
+          </div>
+          <button type="button" id="btnDismissAllUnmatched" class="btn-secondary btn-sm">Scarta tutte</button>
+        </div>
+        <div class="unmatched-list">
+          ${items.map((a, idx) => {
+            const confPct = Math.round((a.confidenza || 0) * 100);
+            const uncertain = !a.certo || (a.confidenza || 0) < 0.85;
+            const valStr = a.valoreNumerico ? String(a.valoreNumerico).replace(".", ",") : "";
+            return `
+              <div class="unmatched-item" data-unm-idx="${idx}">
+                <div class="unmatched-meta">
+                  <span class="unmatched-code">${escapeHtml(a.codiceRilevato || "Cod. mancante")}</span>
+                  <span class="unmatched-raw">${escapeHtml(a.testoGrezzo || "(testo vuoto)")}</span>
+                  <span class="${uncertain ? "badge-warn" : "status-info"}" style="margin:0; font-size:11px; padding:2px 7px;">OCR ${confPct}%${!a.certo ? " · Incerta" : ""}</span>
+                </div>
+                <div class="unmatched-controls">
+                  <select data-unm-tipo="${idx}" aria-label="Tipo annotazione">
+                    ${TIPI_VOCE_VALIDI.map(t => `<option value="${t}" ${a.tipoStimato === t ? "selected" : ""}>${t}</option>`).join("")}
+                  </select>
+                  <input class="unm-val" type="text" inputmode="decimal" data-unm-val="${idx}" value="${escapeHtml(valStr)}" placeholder="Valore" ${a.tipoStimato === "COMPRESO" ? "disabled" : ""} aria-label="Valore numerico" />
+                  <select class="unm-target" data-unm-target="${idx}" aria-label="Voce di destinazione">
+                    <option value="">— Seleziona voce di destinazione —</option>
+                    ${targetOptions}
+                  </select>
+                  <button type="button" class="btn-primary btn-sm" data-unm-assign="${idx}" ${targetOptions ? "" : "disabled"}>Assegna</button>
+                  <button type="button" class="btn-secondary btn-sm" data-unm-create="${idx}">+ Crea voce</button>
+                  <button type="button" class="btn-xs danger" data-unm-dismiss="${idx}">Ignora</button>
+                </div>
+                <div class="unmatched-msg" data-unm-msg="${idx}"></div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      `;
+
+      document.getElementById("btnDismissAllUnmatched").addEventListener("click", () => {
+        const count = progetto.annotazioniNonAbbinate.length;
+        progetto.annotazioniNonAbbinate = [];
+        registraAudit("SCARTA_TUTTE_ANNOTAZIONI", progetto.stato, progetto.stato, `${count} rimosse`);
+        persistDraft(true);
+        render();
+      });
+
+      panel.querySelectorAll("[data-unm-tipo]").forEach((sel) => {
+        sel.addEventListener("change", (e) => {
+          const idx = Number(e.target.dataset.unmTipo);
+          const ann = progetto.annotazioniNonAbbinate[idx];
+          if (!ann) return;
+          ann.tipoStimato = e.target.value;
+          const valInput = panel.querySelector(`[data-unm-val="${idx}"]`);
+          if (valInput) valInput.disabled = ann.tipoStimato === "COMPRESO";
+          persistDraft();
+        });
+      });
+
+      panel.querySelectorAll("[data-unm-val]").forEach((inp) => {
+        inp.addEventListener("input", (e) => {
+          const idx = Number(e.target.dataset.unmVal);
+          const ann = progetto.annotazioniNonAbbinate[idx];
+          if (!ann) return;
+          ann.valoreNumerico = parseDecimalIT(e.target.value);
+          persistDraft();
+        });
+      });
+
+      panel.querySelectorAll("[data-unm-assign]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.dataset.unmAssign);
+          const ann = progetto.annotazioniNonAbbinate[idx];
+          const sel = panel.querySelector(`[data-unm-target="${idx}"]`);
+          const msgEl = panel.querySelector(`[data-unm-msg="${idx}"]`);
+          if (!ann || !sel) return;
+          if (!sel.value) {
+            msgEl.innerHTML = `<span class="status-ko">Seleziona prima una voce dal menu a tendina.</span>`;
+            sel.focus();
+            return;
+          }
+          const [pIdx, vIdx] = sel.value.split(":").map(Number);
+          const voce = progetto.pagine[pIdx]?.voci[vIdx];
+          if (!voce) return;
+          const tipo = ann.tipoStimato || voce.tipo;
+          const val = Number(ann.valoreNumerico) || 0;
+          voce.tipo = tipo;
+          if (tipo === "MISURA") {
+            voce.prezzoUnitario = val;
+            voce.importoForfettario = 0;
+          } else if (tipo === "CORPO" || tipo === "DETRAZIONE") {
+            voce.importoForfettario = val;
+            voce.prezzoUnitario = 0;
+          } else if (tipo === "IMPREVISTI") {
+            voce.percentualeImprevisti = val;
+          } else if (tipo === "COMPRESO") {
+            voce.prezzoUnitario = 0;
+            voce.importoForfettario = 0;
+          }
+          voce.confidenzaOCR = 1;
+          voce.notaManoscritto = `Manoscritto (assegnato manualmente${ann.codiceRilevato ? `, cod. AI: ${ann.codiceRilevato}` : ""}): "${ann.testoGrezzo}"`;
+          progetto.annotazioniNonAbbinate.splice(idx, 1);
+          invalidateGateAndRecalc("ASSEGNA_ANNOTAZIONE", `${ann.codiceRilevato || "senza cod."} -> ${voce.codice}`);
+        });
+      });
+
+      panel.querySelectorAll("[data-unm-create]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.dataset.unmCreate);
+          const ann = progetto.annotazioniNonAbbinate[idx];
+          if (!ann) return;
+          const targetPage = progetto.pagine[progetto.pagine.length - 1];
+          if (!targetPage) return;
+          const tipo = ann.tipoStimato || "MISURA";
+          const val = Number(ann.valoreNumerico) || 0;
+          const newCode = ann.codiceRilevato || `M.${String(targetPage.voci.length + 1).padStart(2, "0")}`;
+          targetPage.voci.push({
+            id: `p${targetPage.numero}-ann-${Date.now()}`,
+            codice: newCode,
+            descrizione: ann.testoGrezzo || "Nuova voce da annotazione manoscritta",
+            tipo,
+            unitaMisura: tipo === "IMPREVISTI" ? "%" : (tipo === "CORPO" || tipo === "COMPRESO" || tipo === "DETRAZIONE") ? "a corpo" : "cad",
+            quantita: 1,
+            prezzoUnitario: tipo === "MISURA" ? val : 0,
+            importoForfettario: (tipo === "CORPO" || tipo === "DETRAZIONE") ? val : 0,
+            percentualeImprevisti: tipo === "IMPREVISTI" ? val : 0,
+            confidenzaOCR: 1,
+            geometria: null,
+            notaManoscritto: `Creata da annotazione manoscritta: "${ann.testoGrezzo}"`,
+          });
+          progetto.annotazioniNonAbbinate.splice(idx, 1);
+          invalidateGateAndRecalc("NUOVA_VOCE_DA_ANNOTAZIONE", `${newCode} (Pag. ${targetPage.numero})`);
+        });
+      });
+
+      panel.querySelectorAll("[data-unm-dismiss]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.dataset.unmDismiss);
+          const removed = progetto.annotazioniNonAbbinate.splice(idx, 1)[0];
+          if (!removed) return;
+          registraAudit("IGNORA_ANNOTAZIONE", progetto.stato, progetto.stato, removed.codiceRilevato || removed.testoGrezzo.slice(0, 30));
+          persistDraft(true);
+          render();
+        });
+      });
+    }
+
+    function renderFileLists() {
+      const pdfListEl = document.getElementById("pdfFileList");
+      const imgListEl = document.getElementById("imgFileList");
+      const pdfMetaEl = document.getElementById("pdfMeta");
+      const imgMetaEl = document.getElementById("imgMeta");
+
+      if (pdfFile) {
+        pdfMetaEl.textContent = `${pdfFile.name} (${(pdfFile.size / (1024 * 1024)).toFixed(2)} MB)`;
+        pdfListEl.innerHTML = `<div class="file-chip"><span title="${escapeHtml(pdfFile.name)}">${escapeHtml(pdfFile.name)}</span><button type="button" id="btnRemovePdf" aria-label="Rimuovi PDF">×</button></div>`;
+        document.getElementById("btnRemovePdf").addEventListener("click", () => {
+          pdfFile = null;
+          document.getElementById("pdfInput").value = "";
+          renderFileLists();
+          renderPreviews();
+        });
+      } else {
+        pdfMetaEl.textContent = "Nessun PDF caricato";
+        pdfListEl.innerHTML = "";
+      }
+
+      if (imgFiles.length) {
+        imgMetaEl.textContent = `${imgFiles.length} ${imgFiles.length === 1 ? "scansione caricata" : "scansioni caricate"}`;
+        imgListEl.innerHTML = imgFiles.map((f, idx) => `<div class="file-chip"><span title="${escapeHtml(f.name)}">${escapeHtml(f.name)}</span><button type="button" data-remove-img="${idx}" aria-label="Rimuovi ${escapeHtml(f.name)}">×</button></div>`).join("");
+        imgListEl.querySelectorAll("[data-remove-img]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            imgFiles.splice(Number(btn.dataset.removeImg), 1);
+            if (!imgFiles.length) document.getElementById("imgInput").value = "";
+            renderFileLists();
+            renderPreviews();
+          });
+        });
+      } else {
+        imgMetaEl.textContent = "Nessuna scansione caricata";
+        imgListEl.innerHTML = "";
+      }
+    }
+
+    function renderPreviews() {
+      previewObjectUrls.forEach(u => { try { URL.revokeObjectURL(u); } catch (_) {} });
+      previewObjectUrls = [];
+      const parts = [];
+      if (pdfFile) {
+        const u = URL.createObjectURL(pdfFile);
+        previewObjectUrls.push(u);
+        parts.push(`<iframe src="${u}" title="PDF Originale"></iframe>`);
+      }
+      if (imgFiles.length) {
+        const imgs = imgFiles.map(f => {
+          const u = URL.createObjectURL(f);
+          previewObjectUrls.push(u);
+          return `<img src="${u}" alt="${escapeHtml(f.name)}" />`;
+        }).join("");
+        parts.push(`<div class="thumbs">${imgs}</div>`);
+      }
+      const html = parts.length ? parts.join("") : `<div class="muted">Nessun file caricato.</div>`;
+      document.getElementById("previewBox").innerHTML = html;
+      document.getElementById("inlinePreviewBox").innerHTML = html;
+    }
+
+    function handlePdfSelected(file) {
+      if (!file) return;
+      if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
+        document.getElementById("aiStatus").innerHTML = `<span class="status-err">Seleziona un file PDF valido.</span>`;
+        return;
+      }
+      try {
+        validaFileUpload(file, true);
+        pdfFile = file;
+        document.getElementById("aiStatus").textContent = "";
+        renderFileLists();
+        renderPreviews();
+      } catch (err) {
+        document.getElementById("pdfInput").value = "";
+        document.getElementById("aiStatus").innerHTML = `<span class="status-err">${escapeHtml(err.message || err)}</span>`;
+      }
+    }
+
+    function handleImagesSelected(filesList) {
+      const incoming = Array.from(filesList || []).filter(f => f.type.startsWith("image/") || /\.(png|jpe?g|webp|gif)$/i.test(f.name));
+      if (!incoming.length) {
+        document.getElementById("aiStatus").innerHTML = `<span class="status-err">Seleziona immagini valide (PNG, JPEG, WebP).</span>`;
+        return;
+      }
+      try {
+        incoming.forEach(f => validaFileUpload(f, false));
+        const seen = new Set(imgFiles.map(f => `${f.name}|${f.size}|${f.lastModified}`));
+        for (const f of incoming) {
+          const key = `${f.name}|${f.size}|${f.lastModified}`;
+          if (!seen.has(key)) { imgFiles.push(f); seen.add(key); }
+        }
+        document.getElementById("aiStatus").textContent = "";
+        renderFileLists();
+        renderPreviews();
+      } catch (err) {
+        document.getElementById("imgInput").value = "";
+        document.getElementById("aiStatus").innerHTML = `<span class="status-err">${escapeHtml(err.message || err)}</span>`;
+      }
+    }
+
+    function bindDropZone(zoneId, onFiles) {
+      const zone = document.getElementById(zoneId);
+      if (!zone) return;
+      ["dragenter", "dragover"].forEach(ev => {
+        zone.addEventListener(ev, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          zone.classList.add("drag-over");
+        });
+      });
+      ["dragleave", "drop"].forEach(ev => {
+        zone.addEventListener(ev, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          zone.classList.remove("drag-over");
+        });
+      });
+      zone.addEventListener("drop", (e) => {
+        const dtFiles = e.dataTransfer?.files;
+        if (dtFiles && dtFiles.length) onFiles(dtFiles);
+      });
+    }
+
+    bindDropZone("pdfDrop", (files) => handlePdfSelected(files[0]));
+    bindDropZone("imgDrop", (files) => handleImagesSelected(files));
+
+    // Frame / Modale Impostazioni
+    document.getElementById("btnSettings").addEventListener("click", openSettingsModal);
+    document.getElementById("btnCloseModal").addEventListener("click", closeSettingsModal);
+    document.getElementById("accountModal").addEventListener("click", (e) => {
+      if (e.target.id === "accountModal") closeSettingsModal();
+    });
+
+    // Logo studio
+    document.getElementById("mLogoInput").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      const msgEl = document.getElementById("mLogoMsg");
+      if (!file) return;
+      if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) {
+        msgEl.innerHTML = `<span class="status-err">Formato non supportato. Usa PNG, JPEG o WebP.</span>`;
+        e.target.value = "";
+        return;
+      }
+      if (file.size > MAX_LOGO_BYTES) {
+        msgEl.innerHTML = `<span class="status-err">Logo troppo grande (max 1 MB).</span>`;
+        e.target.value = "";
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataUrl = String(reader.result || "");
+        if (!isValidLogoDataUrl(dataUrl)) {
+          msgEl.innerHTML = `<span class="status-err">Immagine logo non valida.</span>`;
+          return;
+        }
+        updateSettings((s) => { s.studioLogo = dataUrl; });
+        syncLogoPreview(dataUrl);
+        buildPrintSheet();
+        msgEl.innerHTML = `<span class="status-ok">Logo caricato</span>`;
+      };
+      reader.onerror = () => {
+        msgEl.innerHTML = `<span class="status-err">Impossibile leggere il file selezionato.</span>`;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById("btnRemoveLogo").addEventListener("click", () => {
+      updateSettings((s) => { s.studioLogo = ""; });
+      document.getElementById("mLogoInput").value = "";
+      syncLogoPreview("");
+      buildPrintSheet();
+      document.getElementById("mLogoMsg").textContent = "Logo rimosso.";
+    });
+
+    document.getElementById("accountModalForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const model = document.getElementById("mModel").value.trim() || DEFAULT_MODEL;
+      const hideWelcome = !document.getElementById("mShowWelcome").checked;
+      const defaults = normalizeDefaults({
+        comune: document.getElementById("mComune").value.trim(),
+        indirizzo: document.getElementById("mIndirizzo").value.trim(),
+        codicePratica: document.getElementById("mCodicePratica").value.trim(),
+        committente: document.getElementById("mCommittente").value.trim(),
+        impresa: document.getElementById("mImpresa").value.trim(),
+        partitaIvaImpresa: document.getElementById("mPartitaIva").value.trim(),
+        progettista: document.getElementById("mProgettista").value.trim(),
+        contattoStudio: document.getElementById("mContattoStudio").value.trim(),
+        oggettoLavori: document.getElementById("mOggetto").value.trim(),
+      });
+      updateSettings((s) => {
+        s.model = model;
+        s.hideWelcome = hideWelcome;
+        s.defaults = defaults;
+      });
+      syncModelLabel();
+      syncWelcomeVisibility();
+      progetto.cantiere = {
+        ...progetto.cantiere,
+        ...defaults,
+      };
+      syncCantiereInputs();
+      persistDraft(true);
+      buildPrintSheet();
+      document.getElementById("modalMsg").innerHTML = `<span class="status-ok">Salvato</span>`;
+    });
+
+    // Modale Archivio Computi
+    document.getElementById("btnArchive").addEventListener("click", openArchiveModal);
+    document.getElementById("btnCloseArchive").addEventListener("click", closeArchiveModal);
+    document.getElementById("archiveModal").addEventListener("click", (e) => {
+      if (e.target.id === "archiveModal") closeArchiveModal();
+    });
+    document.getElementById("btnSaveArchive").addEventListener("click", () => {
+      const inp = document.getElementById("archiveNameInput");
+      const savedName = saveCurrentToArchive(inp.value);
+      inp.value = "";
+      document.getElementById("archiveMsg").innerHTML = `<span class="status-ok">Archiviato: ${escapeHtml(savedName)}</span>`;
+    });
+    document.getElementById("btnSaveArchiveQuick").addEventListener("click", () => {
+      const savedName = saveCurrentToArchive("");
+      registraAudit("SALVA_ARCHIVIO", progetto.stato, progetto.stato, savedName);
+      persistDraft(true);
+      openArchiveModal();
+      document.getElementById("archiveMsg").innerHTML = `<span class="status-ok">Archiviato: ${escapeHtml(savedName)}</span>`;
+    });
+
+    // Import JSON (sia da archivio sia da Step 3)
+    const importJsonInput = document.getElementById("importJsonInput");
+    document.getElementById("btnImportJson").addEventListener("click", () => importJsonInput.click());
+    document.getElementById("btnImportJsonModal").addEventListener("click", () => importJsonInput.click());
+    importJsonInput.addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      e.target.value = "";
+      if (file) importaAuditJsonFile(file);
+    });
+
+    document.getElementById("btnHideWelcome").addEventListener("click", () => {
+      updateSettings((s) => { s.hideWelcome = true; });
+      syncWelcomeVisibility();
+    });
+
+    document.getElementById("toggleAutoSaveCantiere").addEventListener("change", (e) => {
+      const enabled = e.target.checked;
+      updateSettings((s) => {
+        s.autoSaveCantiere = enabled;
+        if (enabled) s.defaults = getCurrentCantiereDefaults();
+      });
+      document.getElementById("defaultsMsg").textContent = enabled ? "Salvataggio automatico attivo." : "Salvataggio automatico disattivato.";
+    });
+
+    document.getElementById("btnSaveDefaults").addEventListener("click", () => {
+      const defaults = getCurrentCantiereDefaults();
+      updateSettings((s) => { s.defaults = defaults; });
+      document.getElementById("defaultsMsg").innerHTML = `<span class="status-ok">Predefiniti salvati</span>`;
+    });
+
+    document.getElementById("btnSavePreset").addEventListener("click", () => {
+      const nameInput = document.getElementById("presetNameInput");
+      const msgEl = document.getElementById("presetMsg");
+      const name = nameInput.value.trim();
+      if (!name) {
+        msgEl.innerHTML = `<span class="status-ko">Inserisci un nome per la rubrica</span>`;
+        nameInput.focus();
+        return;
+      }
+      const data = getCurrentCantiereDefaults();
+      const presets = loadPresets();
+      const existingIdx = presets.findIndex(p => String(p.name || "").toLowerCase() === name.toLowerCase());
+      if (existingIdx >= 0) {
+        presets[existingIdx] = { name, data, updatedAt: new Date().toISOString() };
+      } else {
+        presets.unshift({ name, data, updatedAt: new Date().toISOString() });
+      }
+      savePresets(presets);
+      nameInput.value = "";
+      renderPresets();
+      msgEl.innerHTML = `<span class="status-ok">Salvato in rubrica</span>`;
+    });
+
+    document.getElementById("toggleDichiarato").addEventListener("change", (e) => {
+      progetto.usaConfrontoDichiarato = e.target.checked;
+      progetto = ricalcolaProgetto(progetto);
+      persistDraft(true);
+      render();
+    });
+
+    document.getElementById("filterLowConf").addEventListener("change", (e) => {
+      filterOnlyLowConf = e.target.checked;
+      render();
+    });
+
+    document.getElementById("btnToggleSplit").addEventListener("click", () => {
+      splitViewOpen = !splitViewOpen;
+      render();
+    });
+    document.getElementById("btnCloseSplit").addEventListener("click", () => {
+      splitViewOpen = false;
+      render();
+    });
+
+    document.getElementById("btnAddPage").addEventListener("click", () => {
+      const nextNum = progetto.pagine.length + 1;
+      progetto.pagine.push({ numero: nextNum, voci: [] });
+      invalidateGateAndRecalc("AGGIUNTA_PAGINA", `Pag. ${nextNum}`);
+    });
+
+    // Quadro Economico inputs
+    document.getElementById("qeScontoInput").addEventListener("change", (e) => {
+      if (!progetto.economico) progetto.economico = {};
+      progetto.economico.scontoPct = Math.max(0, Math.min(100, parseDecimalIT(e.target.value)));
+      progetto = ricalcolaProgetto(progetto);
+      persistDraft(true);
+      render();
+    });
+    document.getElementById("qeOneriInput").addEventListener("change", (e) => {
+      if (!progetto.economico) progetto.economico = {};
+      progetto.economico.oneriSicurezza = Math.max(0, parseDecimalIT(e.target.value));
+      progetto = ricalcolaProgetto(progetto);
+      persistDraft(true);
+      render();
+    });
+    document.getElementById("qeIvaSelect").addEventListener("change", (e) => {
+      if (!progetto.economico) progetto.economico = {};
+      progetto.economico.ivaPct = Math.max(0, Math.min(100, Number(e.target.value) || 0));
+      progetto = ricalcolaProgetto(progetto);
+      persistDraft(true);
+      render();
+    });
+
+    document.querySelectorAll(".step-btn").forEach(b => b.addEventListener("click", () => goToStep(b.dataset.step)));
+    document.querySelectorAll("[data-next]").forEach(b => b.addEventListener("click", () => goToStep(b.dataset.next)));
+
+    CANTIERE_FIELDS.forEach(([id]) => {
+      document.getElementById(id).addEventListener("input", () => {
+        progetto.cantiere = readCantiereFromInputs();
+        if (document.getElementById("toggleAutoSaveCantiere").checked) {
+          updateSettings((s) => { s.defaults = getCurrentCantiereDefaults(); });
+        }
+        persistDraft();
+        buildPrintSheet();
+      });
+    });
+
+    document.getElementById("pdfInput").addEventListener("change", (e) => {
+      handlePdfSelected(e.target.files?.[0]);
+    });
+
+    document.getElementById("imgInput").addEventListener("change", (e) => {
+      handleImagesSelected(e.target.files);
+    });
+
+    document.getElementById("btnExtractPdf").addEventListener("click", passaggio1LeggiPdf);
+    document.getElementById("btnExtractImgs").addEventListener("click", passaggio2AllineaFoto);
+    document.getElementById("btnExtractBoth").addEventListener("click", async () => {
+      await passaggio1LeggiPdf();
+      if (imgFiles.length) await passaggio2AllineaFoto();
+    });
+
+    document.getElementById("dichiaratoInput").addEventListener("change", (e) => {
+      progetto.totaleDichiaratoManoscritto = parseDecimalIT(e.target.value);
+      progetto = ricalcolaProgetto(progetto);
+      persistDraft(true);
+      render();
+    });
+
+    const btnStarter = document.getElementById("btnStarter");
+    if (btnStarter) {
+      btnStarter.addEventListener("click", () => {
+        const settings = loadSettings();
+        const prev = progetto.stato;
+        openGeomRows.clear();
+        progetto = ricalcolaProgetto(createSampleProject(settings.defaults || {}));
+        syncCantiereInputs();
+        registraAudit("STARTER_DEMO", prev, "DRAFT");
+        persistDraft(true);
+        document.getElementById("aiStatus").textContent = "Starter attivo.";
+        render();
+      });
+    }
+
+    document.getElementById("btnReset").addEventListener("click", () => {
+      const settings = loadSettings();
+      const prev = progetto.stato;
+      pdfFile = null;
+      imgFiles = [];
+      auditLog = [];
+      openGeomRows.clear();
+      filterOnlyLowConf = false;
+      splitViewOpen = false;
+      document.getElementById("pdfInput").value = "";
+      document.getElementById("imgInput").value = "";
+      document.getElementById("logBox").textContent = "";
+      document.getElementById("aiStatus").textContent = "";
+      document.getElementById("defaultsMsg").textContent = "";
+      document.getElementById("presetMsg").textContent = "";
+      document.getElementById("exportStatus").textContent = "";
+      try { localStorage.removeItem(DRAFT_KEY); } catch (_) {}
+      const draftBadge = document.getElementById("draftBadge");
+      if (draftBadge) draftBadge.style.display = "none";
+      progetto = ricalcolaProgetto(createSampleProject(settings.defaults || {}));
+      syncCantiereInputs();
+      registraAudit("RESET", prev, "DRAFT");
+      goToStep(0);
+      renderFileLists();
+      renderPreviews();
+      render();
+    });
+
+    document.getElementById("btnConfirmOk").addEventListener("click", () => {
+      const note = !progetto.riconciliazione.usaConfronto
+        ? `Totale: ${formatValutaIT(progetto.totaleGenerale)} (confronto opzionale disattivato)`
+        : progetto.riconciliazione.quadrato
+          ? `Totale: ${formatValutaIT(progetto.totaleGenerale)}`
+          : `Totale: ${formatValutaIT(progetto.totaleGenerale)} (confermato con scostamento)`;
+      transizioneStato("VERIFIED_PHASE_1", "CONFIRMA_OK", note);
+    });
+
+    document.getElementById("btnReopenGate").addEventListener("click", () => transizioneStato("DRAFT", "RIAPRI_GATE"));
+    document.getElementById("btnPrintPdf").addEventListener("click", () => {
+      if (!transizioneStato("EXPORTING_PHASE_2", "AVVIO_EXPORT_PDF")) return;
+      buildPrintSheet();
+      window.print();
+      transizioneStato("COMPLETED", "COMPLETATO_PDF");
+    });
+    document.getElementById("btnExportXlsx").addEventListener("click", esportaExcelXlsx);
+    document.getElementById("btnAuditJson").addEventListener("click", esportaAuditJson);
+    document.getElementById("btnAuditCsv").addEventListener("click", esportaAuditCsv);
+
+    initializeApp();
+  </script>
+</body>
+</html>
